@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090c12">
+<title>TopDog — play the 1998 DOS game in your browser</title>
+<style>
+%%CSS%%
+</style>
+</head>
+<body data-phase="menu">
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand" aria-label="TopDog">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <span class="brand-name">TOP<strong>DOG</strong></span>
+      <span class="brand-tag">DOS · 1998 → WEB</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btn-palette" class="chip-btn" title="Switch between the authentic VGA BIOS palette and an alternate paint palette">Palette: VGA BIOS</button>
+      <button type="button" id="btn-sound" class="chip-btn" aria-pressed="true" title="Toggle synthesized sound effects">Sound: On</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="cabinet" aria-label="Game screen">
+      <div class="cabinet-bar">
+        <span class="cab-dot cab-dot--red" aria-hidden="true"></span>
+        <span class="cab-dot cab-dot--amber" aria-hidden="true"></span>
+        <span class="cab-dot cab-dot--green" aria-hidden="true"></span>
+        <span class="cab-label">SUPERDOG ARCADE SYSTEM</span>
+        <span class="cab-mode" id="cab-mode">ATTRACT MODE</span>
+      </div>
+      <div class="screen-frame" id="screen-frame">
+        <canvas id="game" width="320" height="200" tabindex="0" aria-label="TopDog game screen, 320 by 200 pixels"></canvas>
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="TopDog menu" hidden></div>
+      </div>
+      <div class="cabinet-foot">
+        <span class="foot-hint"><kbd>←</kbd><kbd>→</kbd> move</span>
+        <span class="foot-hint"><kbd>Space</kbd> jump 2</span>
+        <span class="foot-hint"><kbd>Enter</kbd> jump 1</span>
+        <span class="foot-hint"><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fire</span>
+        <span class="foot-hint foot-hint--end"><kbd>Esc</kbd> pause</span>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Mission information and controls">
+      <section class="panel mission-panel">
+        <div class="panel-head">
+          <span class="panel-kicker">Now playing</span>
+          <span class="pill" id="mission-screen">Screen 1 / 4</span>
+        </div>
+        <h2 class="mission-title" id="mission-title">Feiteira</h2>
+        <p class="mission-author" id="mission-author">Map by ASD</p>
+        <p class="mission-blurb" id="mission-blurb">The original TopDog campaign. Clear every screen and reach the exit at the far right.</p>
+
+        <dl class="stats">
+          <div class="stat stat--energy">
+            <dt>Energy</dt>
+            <dd id="stat-energy">200</dd>
+          </div>
+          <div class="stat stat--ammo">
+            <dt>Ammo <span>1 / 2 / 3</span></dt>
+            <dd id="stat-ammo">10 / 2 / 0</dd>
+          </div>
+          <div class="stat">
+            <dt>Enemies left</dt>
+            <dd id="stat-enemies">1</dd>
+          </div>
+          <div class="stat">
+            <dt>Points</dt>
+            <dd id="stat-points">0</dd>
+          </div>
+        </dl>
+
+        <div class="mission-actions">
+          <button type="button" class="btn btn-small" id="btn-pause" disabled>Pause (Esc)</button>
+          <button type="button" class="btn btn-small btn-ghost" id="btn-menu">Campaigns</button>
+        </div>
+      </section>
+
+      <section class="panel controls-panel">
+        <div class="panel-head">
+          <span class="panel-kicker">Controls</span>
+        </div>
+        <ul class="legend">
+          <li><span class="keys"><kbd>←</kbd> <kbd>→</kbd></span><span>Turn first, then walk. At the right edge, press <kbd>→</kbd> to change screen.</span></li>
+          <li><span class="keys"><kbd>Space</kbd></span><span>Jump up to 2 free tiles (banks, ledges, air shots).</span></li>
+          <li><span class="keys"><kbd>Enter</kbd></span><span>Jump up to 1 free tile.</span></li>
+          <li><span class="keys"><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>Fire weapon 1, 2 or 3. Only one shot of yours flies at a time.</span></li>
+          <li><span class="keys"><kbd>Esc</kbd></span><span>Pause, resume or abandon the campaign.</span></li>
+        </ul>
+      </section>
+
+      <section class="panel notes-panel">
+        <div class="panel-head">
+          <span class="panel-kicker">Field notes</span>
+        </div>
+        <p class="notes">Walk off a ledge to fall, and steer left or right once per row while falling. Enemy bullets stop on walls and can even hurt other enemies. Health and ammo bars live in the HUD below the playfield.</p>
+        <p class="notes notes--tip"><strong>Weapon 3</strong> is a laser: it halves a healthy target, but barely scratches small foes. <strong>Weapon 2</strong> is the reliable boss finisher.</p>
+      </section>
+    </aside>
+  </main>
+
+  <section class="touch-controls" id="touch-controls" aria-label="Touch controls">
+    <div class="touch-group touch-group--move">
+      <button type="button" class="tbtn tbtn--move" data-action="left" aria-label="Walk left">◀</button>
+      <button type="button" class="tbtn tbtn--move" data-action="right" aria-label="Walk right">▶</button>
+      <button type="button" class="tbtn tbtn--jump" data-action="jump2" aria-label="Jump up to 2 tiles">JUMP <small>2</small></button>
+      <button type="button" class="tbtn tbtn--jump" data-action="jump1" aria-label="Jump up to 1 tile">JUMP <small>1</small></button>
+    </div>
+    <div class="touch-group touch-group--fire">
+      <button type="button" class="tbtn tbtn--fire tbtn--fire1" data-action="fire1" aria-label="Fire weapon 1"><span>A</span><small>Pistol</small></button>
+      <button type="button" class="tbtn tbtn--fire tbtn--fire2" data-action="fire2" aria-label="Fire weapon 2"><span>S</span><small>Shotgun</small></button>
+      <button type="button" class="tbtn tbtn--fire tbtn--fire3" data-action="fire3" aria-label="Fire weapon 3"><span>D</span><small>Laser</small></button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Original game: ZLFF / ASD · <em>TopDog</em> (1998). Maps and artwork come straight from the legacy files.</span>
+    <span class="footer-sep" aria-hidden="true">•</span>
+    <span><a href="legacy/TopDog/TopDog/DOG.PAS">DOG.PAS</a> source preserved in <code>legacy/</code></span>
+  </footer>
+</div>
+
+<script id="topdog-data" type="application/json">%%DATA%%</script>
+<script>
+%%JS%%
+</script>
+</body>
+</html>

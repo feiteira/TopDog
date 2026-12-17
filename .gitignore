@@ -1,0 +1,11 @@
+# Dependencies and caches
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+
+# Tooling, logs and OS files
+.playwright/
+*.log
+.DS_Store
+Thumbs.db

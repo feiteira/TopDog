@@ -1,0 +1,3336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090c12">
+<title>TopDog — play the 1998 DOS game in your browser</title>
+<style>
+:root {
+  --bg: #070a0f;
+  --bg-2: #0d141f;
+  --panel: #101a28;
+  --panel-2: #0c141f;
+  --line: #24354b;
+  --line-2: #334a66;
+  --text: #e8f0fa;
+  --muted: #94a8c1;
+  --dim: #6d839e;
+  --yellow: #ffd23f;
+  --yellow-soft: #ffe89a;
+  --red: #ff6464;
+  --green: #54da86;
+  --cyan: #62c9ff;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", "Roboto Mono", "Liberation Mono", "Courier New", monospace;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1100px 520px at 18% -8%, rgba(35, 67, 104, 0.42), transparent 70%),
+    radial-gradient(900px 540px at 95% 8%, rgba(121, 81, 22, 0.18), transparent 68%),
+    linear-gradient(180deg, #090e16 0%, #070a0f 55%, #06090d 100%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    linear-gradient(rgba(124, 156, 196, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 156, 196, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to bottom, black, transparent 82%);
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent 82%);
+}
+
+button {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+.app {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px clamp(12px, 2.4vw, 28px) 28px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Top bar                                                             */
+/* ------------------------------------------------------------------ */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+}
+
+.brand-mark {
+  align-self: center;
+  color: var(--red);
+  font-size: 0.9rem;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.brand-name {
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: #f7fbff;
+}
+
+.brand-name strong {
+  color: var(--yellow);
+  text-shadow: 2px 2px 0 rgba(179, 38, 30, 0.85);
+}
+
+.brand-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--dim);
+  padding-left: 9px;
+  border-left: 1px solid var(--line-2);
+  white-space: nowrap;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip-btn {
+  appearance: none;
+  border: 1px solid #2b3d55;
+  background: rgba(16, 26, 40, 0.8);
+  color: #c7d7ea;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.55rem 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.chip-btn:hover,
+.chip-btn:focus-visible {
+  border-color: var(--yellow);
+  color: #fff;
+  background: rgba(29, 43, 63, 0.95);
+  outline: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout                                                              */
+/* ------------------------------------------------------------------ */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 18px;
+  align-items: start;
+}
+
+.cabinet {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #2b3b52;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #172334 0%, #0e151f 42%, #0c121b 100%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.cabinet-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: #7e93ae;
+}
+
+.cab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+}
+
+.cab-dot--red { background: #ff5c5c; }
+.cab-dot--amber { background: #ffc247; }
+.cab-dot--green { background: #4fdb83; }
+
+.cab-label {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.cab-mode {
+  margin-left: auto;
+  color: var(--yellow);
+  white-space: nowrap;
+}
+
+.screen-frame {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  width: 100%;
+  background: #000;
+  border: 2px solid #000;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px #35485f,
+    0 0 0 6px #0a0f17,
+    0 0 34px rgba(255, 210, 63, 0.07);
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: #000;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  outline: none;
+  touch-action: none;
+}
+
+.screen-frame:focus-within {
+  box-shadow:
+    0 0 0 1px #446284,
+    0 0 0 6px #0a0f17,
+    0 0 38px rgba(255, 210, 63, 0.11);
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 6px;
+  opacity: 0.46;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.035) 0,
+    rgba(255, 255, 255, 0.035) 1px,
+    rgba(0, 0, 0, 0.12) 1px,
+    rgba(0, 0, 0, 0.12) 3px
+  );
+  mix-blend-mode: overlay;
+}
+
+.cabinet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 11px 4px 1px;
+  color: #8399b4;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+}
+
+.foot-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.foot-hint--end {
+  margin-left: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Key caps                                                            */
+/* ------------------------------------------------------------------ */
+
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0.16em 0.36em;
+  border: 1px solid #3a5170;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #1a2a3f;
+  color: #eef6ff;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Overlays                                                            */
+/* ------------------------------------------------------------------ */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: clamp(10px, 2.2vw, 22px);
+  overflow: auto;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(18, 30, 48, 0.86), rgba(3, 6, 10, 0.95) 72%);
+  border-radius: 6px;
+  overscroll-behavior: contain;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay--menu {
+  background:
+    linear-gradient(180deg, rgba(5, 9, 15, 0.82), rgba(4, 7, 11, 0.93)),
+    radial-gradient(circle at 50% 20%, rgba(30, 52, 82, 0.6), transparent 65%);
+}
+
+.menu-card {
+  width: 100%;
+  max-width: 620px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(6px, 0.9vw, 10px);
+  text-align: center;
+}
+
+.menu-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+
+.menu-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.75rem, 4.1vw, 2.85rem);
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 3px 3px 0 #b3261e;
+}
+
+.menu-title span {
+  color: var(--yellow);
+}
+
+.menu-sub {
+  margin: 0;
+  color: #c0d0e4;
+  font-size: clamp(0.76rem, 1.2vw, 0.88rem);
+  line-height: 1.45;
+}
+
+.campaign-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.campaign-btn {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px 10px;
+  text-align: left;
+  color: #e0ebf8;
+  background: rgba(15, 25, 39, 0.86);
+  border: 1px solid #2c3f59;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.13s ease, background 0.13s ease, transform 0.13s ease;
+}
+
+.campaign-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.campaign-btn:hover,
+.campaign-btn:focus-visible,
+.campaign-btn.is-preview {
+  border-color: var(--yellow);
+  background: rgba(31, 48, 70, 0.94);
+  outline: none;
+}
+
+.campaign-btn:hover {
+  transform: translateY(-1px);
+}
+
+.campaign-index {
+  flex: none;
+  padding: 4px 5px;
+  border-radius: 5px;
+  background: var(--yellow);
+  color: #11161d;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.campaign-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.campaign-info strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.campaign-info small {
+  color: #8fa6c2;
+  font-size: 0.64rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.campaign-go {
+  flex: none;
+  color: #718aa8;
+  font-size: 0.64rem;
+}
+
+.campaign-btn:hover .campaign-go,
+.campaign-btn:focus-visible .campaign-go,
+.campaign-btn.is-preview .campaign-go {
+  color: var(--yellow);
+}
+
+.menu-hint {
+  margin: 2px 0 0;
+  color: #9bb0ca;
+  font-size: clamp(0.64rem, 1vw, 0.73rem);
+  line-height: 1.75;
+}
+
+.menu-foot {
+  margin: 0;
+  color: #6e85a1;
+  font-size: 0.64rem;
+  line-height: 1.35;
+}
+
+.overlay-card {
+  width: min(100%, 440px);
+  margin: auto;
+  padding: clamp(16px, 2.4vw, 24px);
+  text-align: center;
+  background: rgba(10, 17, 27, 0.94);
+  border: 1px solid #38506d;
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+.overlay-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8fa9c8;
+}
+
+.overlay-card h2 {
+  margin: 6px 0 8px;
+  font-family: var(--font-mono);
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.overlay-card--win h2 { color: var(--yellow); }
+.overlay-card--lose h2 { color: #ff8585; }
+.overlay-card--quit h2 { color: #c9d6e8; }
+
+.overlay-card p {
+  margin: 0 0 12px;
+  color: #a9bcd4;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.result-points {
+  margin: 4px 0 2px;
+  font-family: var(--font-mono);
+  font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--yellow);
+}
+
+.result-meta {
+  margin: 0 0 13px;
+  color: #8fa5c0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.overlay-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.overlay-actions .btn:only-child {
+  grid-column: 1 / -1;
+}
+
+.btn {
+  appearance: none;
+  padding: 0.72rem 0.85rem;
+  border: 1px solid #3a526f;
+  border-radius: 8px;
+  background: #182739;
+  color: #e4eef9;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.13s ease, background 0.13s ease, color 0.13s ease;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  border-color: var(--yellow);
+  background: #21354c;
+  color: #fff;
+  outline: none;
+}
+
+.btn-primary {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: #12161c;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  border-color: #ffe477;
+  background: #ffe477;
+  color: #12161c;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #a9bdd5;
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  border-color: #2a3a50;
+  background: #121d2b;
+  color: #8fa2b8;
+}
+
+.btn-small {
+  flex: 1;
+  min-width: 108px;
+  padding: 0.56rem 0.7rem;
+  font-size: 0.68rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Side panels                                                         */
+/* ------------------------------------------------------------------ */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel {
+  padding: 16px;
+  border: 1px solid #233349;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #101a28 0%, #0c141f 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.26);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.panel-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #8198b6;
+}
+
+.pill {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid #35506e;
+  border-radius: 999px;
+  background: #132033;
+  color: #bfd4ec;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mission-title {
+  margin: 2px 0;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.mission-author {
+  margin: 0;
+  color: #8fa6c1;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.mission-blurb {
+  margin: 9px 0 12px;
+  color: #a9bbd1;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 11px;
+}
+
+.stat {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #1f3148;
+  border-radius: 9px;
+  background: #0a121d;
+}
+
+.stat dt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 3px;
+  color: #7f97b5;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stat dt span {
+  color: #526b88;
+  font-size: 0.54rem;
+  letter-spacing: 0.04em;
+}
+
+.stat dd {
+  margin: 0;
+  color: #f1f7ff;
+  font-family: var(--font-mono);
+  font-size: 1.02rem;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat--energy dd { color: #7fe39c; }
+.stat--ammo dd { color: #ffdb72; }
+
+.mission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  color: #a7b9d0;
+  font-size: 0.75rem;
+  line-height: 1.48;
+}
+
+.legend .keys {
+  padding-top: 1px;
+  color: #f0d06b;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.notes {
+  margin: 0;
+  color: #9eb2ca;
+  font-size: 0.75rem;
+  line-height: 1.56;
+}
+
+.notes + .notes {
+  margin-top: 9px;
+}
+
+.notes--tip {
+  padding-left: 9px;
+  border-left: 2px solid #826e2e;
+  color: #cfbb7d;
+}
+
+.notes strong {
+  color: #fff0bd;
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer                                                              */
+/* ------------------------------------------------------------------ */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 8px;
+  margin-top: 18px;
+  padding: 0 8px;
+  color: #647993;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.footer em {
+  color: #8fa8c5;
+  font-style: normal;
+}
+
+.footer a {
+  color: #93accb;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer a:hover {
+  color: var(--yellow);
+}
+
+.footer code {
+  color: #93accb;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Touch controls (hidden on desktop)                                  */
+/* ------------------------------------------------------------------ */
+
+.touch-controls {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 1040px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 304px;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .notes-panel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .app {
+    padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .touch-controls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid #273b55;
+    background: rgba(7, 11, 17, 0.95);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: opacity 0.15s ease;
+  }
+
+  body:not([data-phase="playing"]):not([data-phase="transition"]) .touch-controls {
+    opacity: 0.28;
+    pointer-events: none;
+  }
+
+  .touch-group {
+    display: flex;
+    gap: 6px;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .tbtn {
+    appearance: none;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 54px;
+    padding: 5px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: 1px solid #3c5576;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #1e3149 0%, #122033 100%);
+    box-shadow: 0 3px 0 #060c15;
+    color: #f3f9ff;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tbtn small {
+    color: #9fb7d2;
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  .tbtn--move {
+    font-size: 1.15rem;
+    color: #eaf4ff;
+  }
+
+  .tbtn--jump {
+    border-color: #7d692d;
+    background: linear-gradient(180deg, #3b3116 0%, #221b0c 100%);
+    color: #fff1ba;
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+  }
+
+  .tbtn--jump small {
+    color: #e2ca75;
+    font-size: 0.76rem;
+  }
+
+  .tbtn--fire span {
+    font-size: 1.05rem;
+  }
+
+  .tbtn--fire1 { border-color: #75512d; }
+  .tbtn--fire2 { border-color: #78444b; }
+  .tbtn--fire3 { border-color: #2f6179; }
+
+  .tbtn.is-down,
+  .tbtn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #060c15;
+    filter: brightness(1.35);
+  }
+}
+
+@media (max-width: 720px) {
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    padding:
+      max(24px, env(safe-area-inset-top, 0px))
+      18px
+      max(26px, env(safe-area-inset-bottom, 0px));
+    border-radius: 0;
+    background:
+      radial-gradient(circle at 50% 8%, #182840 0%, #080e17 54%, #04070b 100%);
+  }
+
+  .menu-card {
+    max-width: 440px;
+    gap: 11px;
+  }
+
+  .menu-kicker {
+    font-size: 0.66rem;
+    letter-spacing: 0.13em;
+  }
+
+  .menu-title {
+    font-size: clamp(2.15rem, 12vw, 3.1rem);
+    text-shadow: 4px 4px 0 #b3261e;
+  }
+
+  .menu-sub {
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .campaign-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .campaign-btn:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .campaign-btn {
+    padding: 13px 13px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+
+  .campaign-index {
+    padding: 6px 7px;
+    font-size: 0.78rem;
+  }
+
+  .campaign-info strong {
+    font-size: 1rem;
+  }
+
+  .campaign-info small {
+    font-size: 0.75rem;
+  }
+
+  .campaign-go {
+    font-size: 0.78rem;
+  }
+
+  .menu-hint {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    line-height: 1.9;
+  }
+
+  .menu-foot {
+    font-size: 0.72rem;
+  }
+
+  .overlay-card {
+    width: min(100%, 440px);
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  .overlay-kicker {
+    font-size: 0.7rem;
+  }
+
+  .overlay-card h2 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.55rem, 6.4vw, 2rem);
+  }
+
+  .overlay-card p {
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+  }
+
+  .result-points {
+    font-size: 1.45rem;
+  }
+
+  .result-meta {
+    font-size: 0.86rem;
+    margin-bottom: 18px;
+  }
+
+  .overlay-actions {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 14px 16px;
+    font-size: 0.92rem;
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app {
+    padding: 11px 10px calc(148px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar {
+    gap: 8px;
+    margin-bottom: 11px;
+  }
+
+  .brand-mark {
+    display: none;
+  }
+
+  .brand-name {
+    font-size: 1.16rem;
+  }
+
+  .brand-tag {
+    display: none;
+  }
+
+  .chip-btn {
+    padding: 0.48rem 0.62rem;
+    font-size: 0.62rem;
+  }
+
+  .cabinet {
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .cabinet-bar {
+    padding: 0 2px 7px;
+    font-size: 0.54rem;
+    letter-spacing: 0.09em;
+  }
+
+  .cab-label {
+    margin-left: 2px;
+  }
+
+  .screen-frame {
+    border-radius: 8px;
+    box-shadow:
+      0 0 0 1px #35485f,
+      0 0 0 4px #0a0f17;
+  }
+
+  .cabinet-foot {
+    display: none;
+  }
+
+  .side {
+    display: flex;
+  }
+
+  .panel {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .mission-title {
+    font-size: 1.35rem;
+  }
+
+  .legend li {
+    grid-template-columns: 82px minmax(0, 1fr);
+    font-size: 0.78rem;
+  }
+
+  .footer {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .top-actions {
+    width: 100%;
+  }
+
+  .chip-btn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .touch-controls {
+    gap: 5px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .touch-group {
+    gap: 4px;
+  }
+
+  .tbtn {
+    min-height: 52px;
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+}
+
+</style>
+</head>
+<body data-phase="menu">
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand" aria-label="TopDog">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <span class="brand-name">TOP<strong>DOG</strong></span>
+      <span class="brand-tag">DOS · 1998 → WEB</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btn-palette" class="chip-btn" title="Switch between the authentic VGA BIOS palette and an alternate paint palette">Palette: VGA BIOS</button>
+      <button type="button" id="btn-sound" class="chip-btn" aria-pressed="true" title="Toggle synthesized sound effects">Sound: On</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="cabinet" aria-label="Game screen">
+      <div class="cabinet-bar">
+        <span class="cab-dot cab-dot--red" aria-hidden="true"></span>
+        <span class="cab-dot cab-dot--amber" aria-hidden="true"></span>
+        <span class="cab-dot cab-dot--green" aria-hidden="true"></span>
+        <span class="cab-label">SUPERDOG ARCADE SYSTEM</span>
+        <span class="cab-mode" id="cab-mode">ATTRACT MODE</span>
+      </div>
+      <div class="screen-frame" id="screen-frame">
+        <canvas id="game" width="320" height="200" tabindex="0" aria-label="TopDog game screen, 320 by 200 pixels"></canvas>
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="TopDog menu" hidden></div>
+      </div>
+      <div class="cabinet-foot">
+        <span class="foot-hint"><kbd>←</kbd><kbd>→</kbd> move</span>
+        <span class="foot-hint"><kbd>Space</kbd> jump 2</span>
+        <span class="foot-hint"><kbd>Enter</kbd> jump 1</span>
+        <span class="foot-hint"><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fire</span>
+        <span class="foot-hint foot-hint--end"><kbd>Esc</kbd> pause</span>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Mission information and controls">
+      <section class="panel mission-panel">
+        <div class="panel-head">
+          <span class="panel-kicker">Now playing</span>
+          <span class="pill" id="mission-screen">Screen 1 / 4</span>
+        </div>
+        <h2 class="mission-title" id="mission-title">Feiteira</h2>
+        <p class="mission-author" id="mission-author">Map by ASD</p>
+        <p class="mission-blurb" id="mission-blurb">The original TopDog campaign. Clear every screen and reach the exit at the far right.</p>
+
+        <dl class="stats">
+          <div class="stat stat--energy">
+            <dt>Energy</dt>
+            <dd id="stat-energy">200</dd>
+          </div>
+          <div class="stat stat--ammo">
+            <dt>Ammo <span>1 / 2 / 3</span></dt>
+            <dd id="stat-ammo">10 / 2 / 0</dd>
+          </div>
+          <div class="stat">
+            <dt>Enemies left</dt>
+            <dd id="stat-enemies">1</dd>
+          </div>
+          <div class="stat">
+            <dt>Points</dt>
+            <dd id="stat-points">0</dd>
+          </div>
+        </dl>
+
+        <div class="mission-actions">
+          <button type="button" class="btn btn-small" id="btn-pause" disabled>Pause (Esc)</button>
+          <button type="button" class="btn btn-small btn-ghost" id="btn-menu">Campaigns</button>
+        </div>
+      </section>
+
+      <section class="panel controls-panel">
+        <div class="panel-head">
+          <span class="panel-kicker">Controls</span>
+        </div>
+        <ul class="legend">
+          <li><span class="keys"><kbd>←</kbd> <kbd>→</kbd></span><span>Turn first, then walk. At the right edge, press <kbd>→</kbd> to change screen.</span></li>
+          <li><span class="keys"><kbd>Space</kbd></span><span>Jump up to 2 free tiles (banks, ledges, air shots).</span></li>
+          <li><span class="keys"><kbd>Enter</kbd></span><span>Jump up to 1 free tile.</span></li>
+          <li><span class="keys"><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>Fire weapon 1, 2 or 3. Only one shot of yours flies at a time.</span></li>
+          <li><span class="keys"><kbd>Esc</kbd></span><span>Pause, resume or abandon the campaign.</span></li>
+        </ul>
+      </section>
+
+      <section class="panel notes-panel">
+        <div class="panel-head">
+          <span class="panel-kicker">Field notes</span>
+        </div>
+        <p class="notes">Walk off a ledge to fall, and steer left or right once per row while falling. Enemy bullets stop on walls and can even hurt other enemies. Health and ammo bars live in the HUD below the playfield.</p>
+        <p class="notes notes--tip"><strong>Weapon 3</strong> is a laser: it halves a healthy target, but barely scratches small foes. <strong>Weapon 2</strong> is the reliable boss finisher.</p>
+      </section>
+    </aside>
+  </main>
+
+  <section class="touch-controls" id="touch-controls" aria-label="Touch controls">
+    <div class="touch-group touch-group--move">
+      <button type="button" class="tbtn tbtn--move" data-action="left" aria-label="Walk left">◀</button>
+      <button type="button" class="tbtn tbtn--move" data-action="right" aria-label="Walk right">▶</button>
+      <button type="button" class="tbtn tbtn--jump" data-action="jump2" aria-label="Jump up to 2 tiles">JUMP <small>2</small></button>
+      <button type="button" class="tbtn tbtn--jump" data-action="jump1" aria-label="Jump up to 1 tile">JUMP <small>1</small></button>
+    </div>
+    <div class="touch-group touch-group--fire">
+      <button type="button" class="tbtn tbtn--fire tbtn--fire1" data-action="fire1" aria-label="Fire weapon 1"><span>A</span><small>Pistol</small></button>
+      <button type="button" class="tbtn tbtn--fire tbtn--fire2" data-action="fire2" aria-label="Fire weapon 2"><span>S</span><small>Shotgun</small></button>
+      <button type="button" class="tbtn tbtn--fire tbtn--fire3" data-action="fire3" aria-label="Fire weapon 3"><span>D</span><small>Laser</small></button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Original game: ZLFF / ASD · <em>TopDog</em> (1998). Maps and artwork come straight from the legacy files.</span>
+    <span class="footer-sep" aria-hidden="true">•</span>
+    <span><a href="legacy/TopDog/TopDog/DOG.PAS">DOG.PAS</a> source preserved in <code>legacy/</code></span>
+  </footer>
+</div>
+
+<script id="topdog-data" type="application/json">{"version":1,"palette":"0000000000aa00aa0000aaaaaa0000aa00aaaa5500aaaaaa5555555555ff55ff5555ffffff5555ff55ffffff55ffffff0000001414142020202d2d2d393939454545515151616161717171828282929292a2a2a2b6b6b6cacacae3e3e3ffffff0000ff4100ff7d00ffbe00ffff00ffff00beff007dff0041ff0000ff4100ff7d00ffbe00ffff00beff007dff0041ff0000ff0000ff4100ff7d00ffbe00ffff00beff007dff0041ff7d7dff9e7dffbe7dffdf7dffff7dffff7ddfff7dbeff7d9eff7d7dff9e7dffbe7dffdf7dffff7ddfff7dbeff7d9eff7d7dff7d7dff9e7dffbe7dffdf7dffff7ddfff7dbeff7d9effb6b6ffc6b6ffdbb6ffebb6ffffb6ffffb6ebffb6dbffb6c6ffb6b6ffc6b6ffdbb6ffebb6ffffb6ebffb6dbffb6c6ffb6b6ffb6b6ffc6b6ffdbb6ffebb6ffffb6ebffb6dbffb6c6ff0000711c007139007155007171007171005571003971001c710000711c007139007155007171005571003971001c710000710000711c007139007155007171005571003971001c713939714539715539716139717139717139617139557139457139397145397155397161397171396171395571394571393971393971453971553971613971713961713955713945715151715951716151716951717151717151697151617151597151517159517161517169517171516971516171515971515171515171595171615171695171715169715161715159710000411000412000413100414100414100314100204100104100004110004120004131004141003141002041001041000041000041100041200041310041410031410020410010412020412820413120413920414120414120394120314120284120204128204131204139204141203941203141202841202041202041282041312041392041412039412031412028412d2d41312d41352d413d2d41412d41412d3d412d35412d31412d2d41312d41352d413d2d41412d3d412d35412d31412d2d412d2d41312d41352d413d2d41412d3d412d35412d3141000000000000000000000000000000000000000000000000","images":{"superdog.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgBgYAAAAAAAAAAAAAACAgIA4ODgAgICAgIAAAAAAgICAODg4lICAgICAqICAAIAggDg4OJSAqKiAgAAAgACAIIA4ADiUgICogICogIAAgICAODg4AIC8qICAAACAAAAAgABgOAAAvAAAAAAAAAAAAIAAAAAAALwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","inimigo1.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUKCgojIyMjIyMjICAABQUFCgoKIyMqKiMjIwAgAAAFBQoQCiMjIyojIyMgIAAAAAUKCgojIyMqIyMjACAAAAAAABgKAAA1KgAAAAAAAAAAAAAAAAAANQAAAAAAAAAAAAAAAAAAADUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","inimigo2.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ5OTkoKCgoKCgoBAQABAQEOTk5KCgqKigoKAAEAAAEBDkQOSgoKCooKCgEBAAAAAQ5OTkoKCgqKCgoAAQAAAAAABg5AAAkKgAAAAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","inimigo3.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAYGBgYGBgYAAAAAKAQoDScnBgYGBgYGBgAABCgoBCcNJwYrKysEKCgoBCgoBCgNJycGKysrKAQoKCgEKCgEJw0nBgArKwQoKCgEKCgEKAAAJwYrKyUAKwArAAQoKAQAACcAAAAAIisiKwAAKAQoAAAAAAAAACIAIgAAAAAABAAAAAAAAAAiACIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","boss0001.img":"AAAAAAAAAAAPDw8PAAAPDwAAAAAAAA8PDw8PAAAPDw8AAAAPDw8PDw8PAAAPDw8PAAAPDw8PDwAAAAAPDw8PDwAPDw8AAAAAAAAPDw8PDw8ADw8GBgYGBgYPDw8PDw8PDw8GBgYGBgYPDw8PDw8PDw8PKysrHh4PDw8PDw8PDw8PDysAKw8eHw8PDw8PDw8PAA8rKygLHgAPDw8PDw8PDwAAAAAACwAAAA8PDw8PDw8AAAAAAAsAAAAADw8PDw8PAAAAAAAAAAAAAAAPDw8PDwAAAAAAAAAAAAAAAA8PDw8AAAAAAAAAAAAAAAAADw8PAAAAAAAAAAAAAAAAAAAPDw==","boss0002.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvAAAAAAAAAAAAAAAAAAAALy8AAAAAAAAAAAAAAAAAAAAvLwAAAAAAAAAAAAAAAAAAAC8vAAAAAAAAAAAAAAAAAAAALwAAAAAAAC8vLy8vLy8vLy8yMjIAAAAvLy8vKysvLy8vAAAyAAAALxAvLy8rLy8vLzIyMgAAAC8vLy8vKy8vLy8AADIAAAAALy8AGSsAAAAAAAAAAAAAAAAAABkAAAAAAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","balas001.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADxkZGRkAAAAAAAAAAAAADw8ZGRkZAAAAAAAAAAAAAAAPGRkZGQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","balas002.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfHx8fHwAAAAAAAAAAAAAABBgYGB8AAAAAAAAAAAAABB8YGBgfAAAAAAAAAAAAAAAEGBgYHwAAAAAAAAAAAAAAHx8fHx8AAAAAAAAAAAAAAAQYGBgfAAAAAAAAAAAAAAQfGBgYHwAAAAAAAAAAAAAABBgYGB8AAAAAAAAAAAAAAB8fHx8fAAAAAAAAAAAAAAAEGBgYHwAAAAAAAAAAAAAEHxgYGB8AAAAAAAAAAAAAAAQYGBgfAAAAAAAAAAAAAAAfHx8fHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","balas003.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8fHx8fAAAAAAAAAAAAAAAgBAQEHwAAAAAAAAAAAAAgHwQEBB8AAAAAAAAAAAAAACAEBAQfAAAAAAAAAAAAAAAfHx8fHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","bonus001.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaBgYGBgAAAAAAAAAAAAAAGgYoKAYAAAAAAAAAAAAAABoaGigGAAAAAAAAAAAAAAAaKBooBgAAAAAAAAAAAAAAGhoaKAYAAAAAAAAAAAAAABoGKCgGAAAAAAAAAAAAAAAaBgYGBg==","bonus002.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaBgYGBgAAAAAAAAAAAAAAGgYgIAYAAAAAAAAAAAAAABoaGiAGAAAAAAAAAAAAAAAaIBogBgAAAAAAAAAAAAAAGhoaIAYAAAAAAAAAAAAAABoGICAGAAAAAAAAAAAAAAAaBgYGBg==","bonus003.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaBgYGBgAAAAAAAAAAAAAAGgYvLwYAAAAAAAAAAAAAABoaGi8GAAAAAAAAAAAAAAAaLxovBgAAAAAAAAAAAAAAGhoaLwYAAAAAAAAAAAAAABoGLy8GAAAAAAAAAAAAAAAaBgYGBg==","saude.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkfHx8fHx8AAAAAAAAAAAAJHx8fHx8fAAAAAAAAAAAAHx8fBB8fHwAAAAAAAAAAAB8fHwQfHx8AAAAAAAAAAAAfBAQEBAQfAAAAAAAAAAAAHx8fBB8fHwAAAAAAAAAAAB8fHwQfHx8AAAAAAAAAAAAJHx8fHx8fAAAAAAAAAAAACR8fHx8fHw==","padrao01.img":"KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqFhYWFhYWFhYWFhYWFioqKhY1NTU1NRYbGxsbGxYqKioWNTU1NTUWGxsbGxsWKioqFhYWFhYWFhsbGxsbFioqKhY1NTU1NRYbGxsbGxYqKioWNTU1NTUWGxsbGxsWKioqFhYWFhYWFicbGxsbFioqKhY1NTU1NRYnJxsbGxYqKioWNTU1NTUWGxsbGxsWKioqFhYWFhYWFhYWFhYWFioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKg==","padrao02.img":"GBgYGBgAAAAAAAAYGBgYGBgZGRoYAAAAAAAAGBoZGRgYGRkaGBgYGBgYGBgaGRkYGBkZGhkZGhkZGhkZGhkZGBgZGxoZGRoZGxoZGRoZGxgYGxsaGRkaGxsaGRkaGxsYGBsZGhkZGhsZGhkZGhsZGBgZGRoZGRoZGRoZGRoZGRgYGRkaGRkaGRkaGRkaGRkYGBkZGhkZGhkbGhkZGhkZGBgZGxoZGRobGxoZGRoZGxgYGxsaGRkaGxkaGRkaGxsYGBsZGhkZGhkZGhkZGhsZGBgZGRoYGBgYGBgYGBoZGRgYGRkaGAAAAAAAABgaGRkYGBgYGBgAAAAAAAAYGBgYGA==","padrao03.img":"AAAPDw8PDw8AAA8PDw8PDwAADw8PDw8PAAAPDw8PDw8AAAAADw8AAA8PDw8PDwAAAAAAAA8PAAAPDw8PDw8AAAAAAAAAAA8PDw8PDwAAAAAAAAAAAAAPDw8PDw8AAAAAAAAAAA8PDw8PDwAADw8AAAAAAAAPDw8PDw8AAA8PAAAAAA8PDw8PDwAADw8PDw8PAAAPDw8PDw8AAA8PDw8PDw8PAAAPDwAAAAAAAA8PDw8PDwAADw8AAAAAAAAPDw8PDw8PDwAAAAAAAAAAAAAPDw8PDw8AAAAAAAAAAAAADw8PDw8PDw8AAAAAAAAPDwAADw8PDw8PAAAAAAAADw8AAA==","padrao04.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYGBgYGBgYGBgYGBgYGAAAGBgYGBgYGBgYGBgYGBgAABgYGBgYGBgYGBgYGBgYAAAYGBgYGBgYGBgYGBgYGAAAGBgYGBgYGBgYGBgYGBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","padrao05.img":"KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqBwcHBwcHBwcHByoqKioqKgc0NDQHBzQ0NAcqKioqKioHNDQ0Bwc0NDQHKioqKioqBzQ0NAcHNDQ0ByoqKioqKgcHBwcHBwcHBwcqKioqKioHBwcHBwcHBwcHKioqKioqBzQ0NAcHNDQ0ByoqKioqKgc0NDQHBzQ0NAcqKioqKioHNDQ0Bwc0NDQHKioqKioqBwcHBwcHBwcHByoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKg==","tubocima.img":"GBgYGAAAAAAAAAAAAAAAABgbGxgAAAAAAAAAAAAAAAAYGxsYGBgYGBgYGBgYGBgYGBsbGRsbGxsbGxsbGxsbGxgbGxkbGxsbGxsbGxsbGxsYGxsZGxsbGxsbGxsbGxsbGBsbGRsbGxsbGxsbGxsbGxgbGxkbGxsbGxsbGxsbGxsYGxsZGxsbGxsbGxsbGxsbGBsbGRsbGxsbGxsbGxsbGxgbGxkbGxsbGxsbGxsbGxsYGxsZGxsbGxsbGxsbGxsbGBsbGRsbGxsbGxsbGxsbGxgbGxgYGBgYGBgYGBgYGBgYGxsYAAAAAAAAAAAAAAAAGBgYGAAAAAAAAAAAAAAAAA==","tijolopb.img":"GxsbGw8bGxgYGw8cGxgbDxgcGBsPHBgbHBwPGxwYGA8YGxgbDxscGBgcDxsYHBwPDw8PDw8bGxwYHA8bGxwcDxgYGBgPGxscGBsPHBgYGw8cHBwbDxsYHBsbDxsYGxgPGxgcGw8cGBwcGA8cGBgYDxgYGxgPGxwbHBsPDw8PDw8bHBsbDxsbHBgbDxwbHBsPHBsYHA8bHBgYGA8bHBwcDxsbGBwPDw8PDw8PGxgcGw8bGxgYDxsbHBgcDxsYGxwPGxgbGA8bGxsbGw8bHBgbDxgYHBsPGxwbGBgPGxwcGA8bGBsbDxsbGBgbDxwcHBsPGxsbHA8cGxsbGw8bGxsbDw==","bandeira.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQYGBgYGBgYGAAAAAQEBAQEGBgYGBgYGBgAAAAEBAQEBAAAAAAAAAAAAAAABAQEBAQAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAEAAQABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","pistola.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYGBgAAAAAAAAAAAAAAAAAGKwYAAAAAAAAAAAAAAAAABisGAAAAAAAAAAAAAAAAAAYrBgAAAAAAAAAAAAAAAAAGBgYAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","metralha.img":"AAAAAAAAACkpAAAAAAAAAAAAAAAAAAApKQAAAAAAAAAAAAAAAAAAKSkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAApKQAAAAAAAAAAAAAAAAAAKSkAAAAAAAAAAAAAAAAAACkpAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKSkAAAAAAAAAAAAAAAAAACkpAAAAAAAAAAAAAAAAAAApKQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACkpAAAAAAAAAAAAAAAAAAApKQAAAAAAAAAAAAAAAAAAKSkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","lazer.img":"AAAAAAABLykpLwEAAAAAAAAAAAAAAS8pKS8BAAAAAAAAAAAAAAEvKSkvAQAAAAAAAAAAAAABLykpLwEAAAAAAAAAAAAAAS8pKS8BAAAAAAAAAAAAAAEvKSkvAQAAAAAAAAAAAAABLykpLwEAAAAAAAAAAAAAAS8pKS8BAAAAAAAAAAAAAAEvKSkvAQAAAAAAAAAAAAABLykpLwEAAAAAAAAAAAAAAS8pKS8BAAAAAAAAAAAAAAEvKSkvAQAAAAAAAAAAAAABLykpLwEAAAAAAAAAAAAAAS8pKS8BAAAAAAAAAAAAAAEvKSkvAQAAAAAAAAAAAAABLykpLwEAAAAAAA==","boss0003.img":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgYGBgYGBgYGAAAAAAAAAAYKBgYGBgYGBgYAAAAAAgICBisrIyMgIiIJCQkGBgICAisrKyM2NiIiAAAAAAYCAgIgKysjIzYiIgkJCQYGAgICKys/AEA2AAAAAAAABgAAAgAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","padrao.img":"cXFxcbhxcSoqcbgocSpxuCooKnG4KCpxKCi4cSgqKrgqcSpxuHEoKioouHEqKCi4uLi4uLhxcSgqKLhxcSgouCoqKiq4cXEoKnG4KCoqcbgoKChxuHEqKHFxuHEqcSq4cSoocbgoKigoKrgoKioquCoqcSq4cShxKHG4uLi4uLhxKHFxuHFxKCpxuChxKHG4KHEqKLhxKCoqKrhxKCgouHFxKii4uLi4uLi4cSoocbhxcSoquHFxKCoouHEqcSi4cSpxKrhxcXFxcbhxKCpxuCoqKHG4cShxKiq4cSgoKrhxKnFxuHFxKipxuCgoKHG4cXFxKLgocXFxcbhxcXFxuA==","padrao06.img":"AAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAQEBAQEBA==","padrao07.img":"KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKg==","padrao08.img":"AAAAAAAAAAIAAAAAAAAAAgAAAAAAAAICAAAAAAAAAgIAAAAAAAICAAAAAAAAAgIAAAAAAAICAAAAAAAAAgIAAAAAAAICAAAAAAAAAgIAAAAAAAICAAAAAAAAAgIAAAAAAAICAAAAAAAAAgIAAAAAAAICAAAAAAAAAgIAAAAAAAACAgAAAAAAAAICAAAAAAAAAAICAAAAAAAAAgIAAAAAAAAAAgIAAAAAAAACAgAAAAAAAAACAgAAAAAAAAICAAAAAAAAAAICAAAAAAAAAgIAAAAAAAAAAgIAAAAAAAACAgAAAAAAAAACAgAAAAAAAAICAAAAAAAAAAIAAAAAAAAAAg==","padrao09.img":"AAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAABAQEAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAABAQEBAQAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAABAQEBAQEBAAAAAAAAAAABAQEBAQEBAQAAAAAAAAABAQEBAQEBAQEAAAAAAAABAQEBAQEBAQEBAAAAAAABAQEBAQEBAQEBAQAAAAABAQEBAQEBAQEBAQEAAAABAQEBAQEBAQEBAQEBAAABAQEBAQEBAQEBAQEBAQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA==","padrao10.img":"BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBA==","padrao11.img":"BAQEBAQEBAQEBAQEBAQEBAAEBAQEBAQEBAQEBAQEBAQAAAQEBAQEBAQEBAQEBAQEAAAABAQEBAQEBAQEBAQEBAAAAAAEBAQEBAQEBAQEBAQAAAAAAAQEBAQEBAQEBAQEAAAAAAAABAQEBAQEBAQEBAAAAAAAAAAEBAQEBAQEBAQAAAAAAAAAAAQEBAQEBAQEAAAAAAAAAAAABAQEBAQEBAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAABAQEBAAAAAAAAAAAAAAAAAAEBAQAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAABA==","padrao12.img":"AAAAAAAAAAAAAAAAAAAAACwAAAAsAAAsAAAsAAAALAAALAAAACwALAAsAAAALAAAAAAsAAAsACwALAAALAAAAAAAACwALAAsACwALAAAAAAsAAAALCwsLCwsLAAAACwAACwsLCwAAAAAACwsLCwAAAAAAAAsAAAAAAAsAAAAAAAsLCwsLAAAAAAALCwsLCwAAAAAACwAAAAAACwAAAAAAAAsLCwsAAAAAAAsLCwsAAAsAAAALCwsLCwsLAAAACwAAAAALAAsACwALAAsAAAAAAAALAAALAAsACwAACwAAAAALAAAACwALAAsAAAALAAALAAAACwAACwAACwAAAAsAA=="},"campaigns":[{"id":"Feiteira","label":"Feiteira","dir":"Feiteira","author":"ASD","screens":4,"startAmmo":[10,2,0],"enemyHp":[50,50,50],"bossHp":[200,200,4000],"weaponImages":["pistola.img","metralha.img","lazer.img"],"tileImages":{"1":"superdog.img","2":"inimigo1.img","3":"inimigo2.img","4":"inimigo3.img","5":"boss0001.img","6":"boss0002.img","7":"boss0001.img","8":"balas001.img","9":"balas002.img","10":"balas003.img","11":"bonus001.img","12":"bonus002.img","13":"bonus003.img","14":"saude.img","15":"padrao01.img","16":"padrao02.img","17":"padrao03.img","18":"padrao04.img","19":"padrao05.img","20":"tubocima.img","21":"tijolopb.img","22":"bandeira.img"},"maps":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,3,0,0,0,0,0,0,15,0,0,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0,13,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,15,15,15,15,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,0,15,15,0,0,0,0,0,0,0,0,0,15,0,0,0,0,2,0,0,0,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15],[0,0,0,0,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,15,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,15,15,15,15,0,0,0,0,15,15,15,15,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,15,15,0,0,0,0,0,0,0,15,15,0,0,0,0,0,0,15,14,0,15,15,0,0,0,0,0,0,0,15,15,0,0,0,0,0,0,0,15,0,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,15,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,15,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,15,15,15,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,15,0,15,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,15,0,0,0,15,15,0,0,0,0,0,0,5,0,0,0,0,0,0,15,15,0,0,0,15,15,0,0,0,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15]],"tags":[]},{"id":"SILVIA","label":"SILVIA","dir":"SILVIA","author":"SILVIA FEITEIRINHA","screens":4,"startAmmo":[10,2,0],"enemyHp":[50,50,50],"bossHp":[200,200,4000],"weaponImages":["pistola.img","metralha.img","lazer.img"],"tileImages":{"1":"superdog.img","2":"inimigo1.img","3":"inimigo2.img","4":"inimigo3.img","5":"boss0001.img","6":"boss0002.img","7":"boss0003.img","8":"balas001.img","9":"balas002.img","10":"balas003.img","11":"bonus001.img","12":"bonus002.img","13":"bonus003.img","14":"saude.img","16":"padrao.img","17":"padrao01.img","18":"padrao02.img","19":"padrao03.img","20":"padrao04.img","21":"padrao05.img","22":"padrao06.img","23":"padrao07.img","24":"padrao08.img","25":"padrao09.img","26":"padrao10.img","27":"padrao11.img"},"maps":[[0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,0,0,16,16,16,16,16,16,0,0,16,16,0,0,0,3,0,0,0,0,0,0,0,16,16,16,16,16,0,0,0,0,0,0,16,16,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16],[16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,12,0,13,0,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,0,0,0,0,0,0,0,0,16,16,16,16,16,16,16,16,0,0,0,16,16,16,16,16,0,8,0,16,16,16,16,16,16,0,0,0,16,16,0,0,0,0,0,0,0,16,0,0,0,0,0,0,0,0,16,16,16,16,0,0,0,0,0,0,0,16,0,0,0,0,2,0,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16],[16,16,0,0,12,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,16,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,8,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,16,16,16,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16,16,16,16,16,0,0,0,0,16,16,16,16,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16,0,0,0,16,16,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,14,0,16,16,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,0,16,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16],[16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,16,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,16,16,16,0,16,16,16,16,16,16,16,16,16,16,16,16,16,0,0,0,16,16,16,0,0,16,16,16,16,16,16,16,16,16,16,16,16,0,0,16,16,16,16,16,0,0,16,16,0,16,16,16,16,16,16,16,0,0,0,16,16,0,16,16,0,0,16,16,0,16,16,16,16,16,16,16,0,0,16,16,0,0,0,16,16,0,16,16,0,0,0,5,0,0,0,0,0,0,16,16,0,0,0,16,16,0,0,0,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16]],"tags":[]},{"id":"SILVIA2","label":"SILVIA2","dir":"SILVIA2","author":"SILVIA FEITEIRINHA","screens":4,"startAmmo":[10,2,0],"enemyHp":[50,50,50],"bossHp":[200,200,4000],"weaponImages":["pistola.img","metralha.img","lazer.img"],"tileImages":{"1":"superdog.img","2":"inimigo1.img","3":"inimigo2.img","4":"inimigo3.img","5":"boss0001.img","6":"boss0002.img","7":"boss0003.img","8":"balas001.img","9":"balas002.img","10":"balas003.img","11":"bonus001.img","12":"bonus002.img","13":"bonus003.img","14":"saude.img","15":"padrao.img","16":"padrao01.img","17":"padrao02.img","18":"padrao03.img","19":"padrao04.img","20":"padrao05.img","21":"padrao06.img","22":"padrao07.img","23":"padrao08.img","24":"padrao09.img","25":"padrao10.img","26":"padrao11.img","27":"padrao12.img"},"maps":[[0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,0,17,17,17,17,17,17,17,0,0,0,17,17,17,17,0,0,2,0,0,0,8,0,0,0,0,0,0,0,23,0,0,12,0,0,0,0,17,17,0,0,0,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0,0,0,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17],[17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,16,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,9,17,0,17,17,17,17,17,0,0,0,0,0,17,17,17,17,17,17,0,0,0,0,0,0,0,0,0,0,3,0,17,0,0,0,0,0,0,0,0,17,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17],[17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,0,11,8,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,0,0,0,0,0,0,0,0,17,17,17,17,17,17,17,0,0,0,0,0,0,17,17,17,17,17,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,17,17,17,17,17,0,0,0,0,0,0,0,0,0,0,0,3,17,17,17,17,17,17,17,17,0,0,0,2,0,0,14,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17],[17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,0,0,17,17,17,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0,17,9,17,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,0,0,0,0,0,0,17,17,17,17,17,0,0,0,0,0,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,17,17,0,0,0,0,0,17,17,17,17,0,0,0,0,0,0,17,17,17,17,17,5,0,0,0,0,0,0,0,0,0,17,0,0,0,17,17,17,17,17,17,17,0,0,0,0,0,0,5,0,0,0,0,0,0,17,17,17,17,17,17,17,0,0,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17]],"tags":[],"patches":[{"screen":4,"cells":[[13,5],[14,5],[15,5]],"reason":"Opened three wall cells in row 5 so Boss 1 in the final screen can be reached."}]},{"id":"SILVIA3","label":"SILVIA3","dir":"SILVIA3","author":"SILVIA FEITEIRINHA","screens":4,"startAmmo":[10,2,0],"enemyHp":[50,50,50],"bossHp":[200,200,4000],"weaponImages":["pistola.img","metralha.img","lazer.img"],"tileImages":{"1":"superdog.img","2":"inimigo1.img","3":"inimigo2.img","4":"inimigo3.img","5":"boss0001.img","6":"boss0002.img","7":"boss0003.img","8":"balas001.img","9":"balas002.img","10":"balas003.img","11":"bonus001.img","12":"bonus002.img","13":"bonus003.img","14":"saude.img","15":"padrao.img","16":"padrao01.img","17":"padrao02.img","18":"padrao03.img","19":"padrao04.img","20":"padrao05.img","21":"padrao06.img","22":"padrao07.img","23":"padrao08.img","24":"padrao09.img","25":"padrao10.img","26":"padrao11.img","27":"padrao12.img"},"maps":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,17,17,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,23,23,0,23,0,17,17,17,17,0,0,0,17,17,17,0,0,0,0,0,23,23,23,23,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0,0,19,19,19,19,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0,0,17,17,17,17,17,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,0,24,25,25,25,25,26,0,0,0,0,0,0,0,0,0,17,17,0,0,0,22,20,22,22,20,22,0,0,0,23,23,0,0,0,17,17,0,0,0,0,22,22,22,22,22,22,0,0,23,23,23,9,0,17,17,0,0,0,0,0,22,22,22,16,22,22,0,0,19,19,19,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17],[0,0,0,0,0,0,0,0,17,17,17,17,17,17,17,17,17,0,0,0,0,0,27,0,0,0,0,0,0,0,4,0,0,0,14,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,17,17,17,17,17,17,17,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,11,0,0,0,0,0,0,0,17,17,17,17,17,17,17,17,17,0,17,17,17,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,23,23,23,0,17,17,0,0,0,0,0,0,0,0,0,0,0,2,0,0,23,23,23,0,17,17,17,0,0,0,0,0,0,0,0,17,17,17,17,0,19,19,19,0,17,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17],[0,0,0,0,0,0,0,27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0,17,9,17,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,0,0,0,0,0,0,17,17,17,17,17,0,0,0,0,0,14,17,17,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,17,17,0,0,0,0,0,17,17,17,17,0,0,17,0,0,0,17,17,17,17,17,5,0,0,0,0,0,0,0,0,0,0,0,0,0,17,17,17,17,17,17,17,0,0,0,0,0,0,6,0,0,0,0,0,0,17,17,17,17,17,17,17,0,0,0,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17]],"tags":[]},{"id":"SILVIA4","label":"SILVIA4","dir":"SILVIA4","author":"SILVIA FEITEIRINHA","screens":4,"startAmmo":[23,3,1],"enemyHp":[50,90,120],"bossHp":[200,550,4000],"weaponImages":["pistola.img","metralha.img","lazer.img"],"tileImages":{"1":"superdog.img","2":"inimigo1.img","3":"inimigo2.img","4":"inimigo3.img","5":"boss0001.img","6":"boss0002.img","7":"boss0003.img","8":"balas001.img","9":"balas002.img","10":"balas003.img","11":"bonus001.img","12":"bonus002.img","13":"bonus003.img","14":"saude.img","15":"padrao.img","16":"padrao01.img","17":"padrao02.img","18":"padrao03.img","19":"padrao04.img","20":"padrao05.img","21":"padrao06.img","22":"padrao07.img","23":"padrao08.img","24":"padrao09.img","25":"padrao10.img","26":"padrao11.img","27":"padrao12.img"},"maps":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,23,0,0,0,0,0,0,0,24,25,25,25,26,23,2,0,0,23,23,23,23,23,8,23,23,12,23,23,22,20,22,20,22,23,23,0,23,23,23,23,23,23,23,23,23,23,23,23,22,22,22,22,22,23,23,23,23,23,23,23,23,23,23,19,19,19,19,19,22,22,16,22,22,19,19,19,19,19,19,19,19,19,19,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,23,9,0,0,0,0,0,0,24,25,25,25,25,25,25,25,25,26,23,0,23,23,0,0,0,0,3,23,22,22,20,22,22,22,22,20,22,22,23,23,23,23,23,12,23,14,23,23,22,22,22,22,22,22,22,22,22,22,23,23,23,23,23,23,23,23,23,23,22,22,22,22,22,22,22,22,22,22,23,23,23,23,19,19,19,19,19,19,22,22,22,22,22,16,22,22,22,22,19,19,19,19,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,23,0,0,23,23,0,0,3,0,0,0,24,25,25,25,26,23,23,0,0,23,0,23,23,23,23,0,23,0,23,23,22,20,22,20,22,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,22,22,22,22,22,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,22,22,22,22,22,23,23,23,23,23,23,23,23,19,19,19,19,19,19,19,22,22,16,22,22,19,19,19,19,19,19,19,19,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17],[0,0,0,0,0,0,0,0,27,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0,0,17,0,11,0,0,2,0,0,0,0,17,0,13,0,23,0,0,0,24,25,25,25,25,25,25,25,25,25,25,25,25,25,25,26,23,23,14,23,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,23,23,23,23,22,22,22,20,22,22,22,22,20,22,22,22,22,20,22,22,23,23,23,23,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,23,23,23,23,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,19,19,19,19,22,22,22,22,22,22,22,22,27,22,22,22,22,22,22,22,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17]],"tags":[]}]}</script>
+<script>
+/* TopDog — browser port of the 1998 DOS/Delphi game.
+ * Behaviour mirrors DOG.PAS / PROCFILE.PAS from legacy/TopDog/TopDog.
+ * This file is inlined into index.html by tools/build.py.
+ */
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------------
+  // Constants & data
+  // ---------------------------------------------------------------------
+
+  const DATA = JSON.parse(document.getElementById('topdog-data').textContent);
+
+  const W = 320;
+  const H = 200;
+  const CELL = 16;
+  const COLS = 20;
+  const ROWS = 10;
+  const WALL_START = 15;
+  const MAX_STAT = 200;
+
+  const TICK_MS = 1000 / 60;
+
+  // Original idle loop timings, in 60 Hz ticks:
+  // projectile = 1 pixel/tick (16 ticks per tile), jump/fall = 17 frames/tile.
+  const WALK_TICKS = 8;
+  const JUMP_TICKS = 17;
+  const FALL_TICKS = 17;
+  const FADE_OUT_TICKS = 14;
+  const FADE_IN_TICKS = 14;
+
+  const ARROW_REPEAT = WALK_TICKS;
+  const FIRE_REPEAT = 6;
+  const QUEUE_TTL = 36;
+  const MAX_MOVE_QUEUE = 4;
+
+  // Original colour indices used by MenuBaixo.
+  const C_BLUE = 1;
+  const C_GREEN = 2;
+  const C_RED = 4;
+  const C_YELLOW = 14;
+  const C_WHITE = 15;
+
+  // Campaign summaries used by the menu / side panel.
+  const CAMPAIGN_INFO = DATA.campaigns.map((c) => {
+    let enemyCount = 0;
+    let pickupCount = 0;
+    for (const map of c.maps) {
+      for (const v of map) {
+        if (v >= 2 && v <= 7) enemyCount++;
+        else if (v >= 8 && v <= 14) pickupCount++;
+      }
+    }
+    return {
+      screens: c.screens,
+      enemyCount,
+      pickupCount,
+      patched: Array.isArray(c.patches) && c.patches.length > 0,
+    };
+  });
+
+  const BLURBS = {
+    Feiteira:
+      'The original TopDog campaign: three guards, one Boss 1 and a clean run to the exit on the far right of each screen.',
+    SILVIA:
+      'A four-screen tour of the Sílvia maps with the original enemy stats. Watch for the guard perched to the right on the opening screen.',
+    SILVIA2:
+      'Seven enemies and two Boss 1 fights. One small accessibility fix opens the walled-off final boss chamber from the original map.',
+    SILVIA3:
+      'Nine enemies, including two bosses on the last screen. Several targets can only be hit from the right row while falling or jumping.',
+    SILVIA4:
+      'The hard campaign: enemies have 50, 90 and 120 HP, and the final Boss 2 has 550. You start with 23 / 3 / 1 ammo and pick up more on the way.',
+  };
+
+  // ---------------------------------------------------------------------
+  // Palettes & sprites
+  // ---------------------------------------------------------------------
+
+  function decodePalette(hex) {
+    const out = [];
+    for (let i = 0; i < 256; i++) {
+      const o = i * 6;
+      out.push([
+        parseInt(hex.slice(o, o + 2), 16),
+        parseInt(hex.slice(o + 2, o + 4), 16),
+        parseInt(hex.slice(o + 4, o + 6), 16),
+      ]);
+    }
+    return out;
+  }
+
+  function buildPaintPalette(bios) {
+    // Optional alternative: EGA 0-15, xterm-style 6x6x6 colour cube,
+    // then 24-step greyscale. The default stays the authentic BIOS palette.
+    const pal = [];
+    for (let i = 0; i < 16; i++) pal.push(bios[i].slice());
+    const levels = [0, 95, 135, 175, 215, 255];
+    for (let r = 0; r < 6; r++) {
+      for (let g = 0; g < 6; g++) {
+        for (let b = 0; b < 6; b++) {
+          pal.push([levels[r], levels[g], levels[b]]);
+        }
+      }
+    }
+    for (let i = 0; i < 24; i++) {
+      const v = 8 + i * 10;
+      pal.push([v, v, v]);
+    }
+    return pal;
+  }
+
+  const BIOS_PALETTE = decodePalette(DATA.palette);
+  const PALETTES = {
+    bios: BIOS_PALETTE,
+    paint: buildPaintPalette(BIOS_PALETTE),
+  };
+  const COLOR_STRINGS = {
+    bios: BIOS_PALETTE.map((c) => `rgb(${c[0]},${c[1]},${c[2]})`),
+    paint: PALETTES.paint.map((c) => `rgb(${c[0]},${c[1]},${c[2]})`),
+  };
+
+  let paletteName = 'bios';
+
+  const RAW_IMAGES = {};
+  for (const key of Object.keys(DATA.images)) {
+    const bin = atob(DATA.images[key]);
+    const bytes = new Uint8Array(256);
+    for (let i = 0; i < 256; i++) bytes[i] = bin.charCodeAt(i);
+    RAW_IMAGES[key] = bytes;
+  }
+
+  function makeSpriteCanvas(raw, palette, flipped) {
+    const c = document.createElement('canvas');
+    c.width = CELL;
+    c.height = CELL;
+    const g = c.getContext('2d');
+    const img = g.createImageData(CELL, CELL);
+    const d = img.data;
+    for (let sy = 0; sy < CELL; sy++) {
+      for (let sx = 0; sx < CELL; sx++) {
+        const srcX = flipped ? CELL - 1 - sx : sx;
+        // IMG payload is column-major: pixel(x,y) = payload[x*16 + y].
+        const v = raw[srcX * CELL + sy];
+        if (!v) continue;
+        const pal = palette[v];
+        const o = (sy * CELL + sx) * 4;
+        d[o] = pal[0];
+        d[o + 1] = pal[1];
+        d[o + 2] = pal[2];
+        d[o + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
+  const SPRITE_BANKS = {};
+  for (const pname of Object.keys(PALETTES)) {
+    const bank = {};
+    for (const key of Object.keys(RAW_IMAGES)) {
+      bank[key] = [
+        makeSpriteCanvas(RAW_IMAGES[key], PALETTES[pname], false),
+        makeSpriteCanvas(RAW_IMAGES[key], PALETTES[pname], true),
+      ];
+    }
+    SPRITE_BANKS[pname] = bank;
+  }
+
+  function color(index) {
+    return COLOR_STRINGS[paletteName][index];
+  }
+
+  function sprite(key, flip) {
+    const bank = SPRITE_BANKS[paletteName];
+    const pair = bank && bank[key];
+    if (!pair) return null;
+    return pair[flip ? 1 : 0];
+  }
+
+  // ---------------------------------------------------------------------
+  // Small utilities
+  // ---------------------------------------------------------------------
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // ---------------------------------------------------------------------
+  // Sound (small WebAudio synth; only starts after a real user gesture)
+  // ---------------------------------------------------------------------
+
+  const sfx = (() => {
+    let ctx = null;
+    let enabled = true;
+    let unlocked = false;
+    let lastEmpty = 0;
+    let lastEnemyShot = 0;
+
+    function unlock() {
+      unlocked = true;
+      if (ctx) {
+        if (ctx.state === 'suspended') {
+          try {
+            const p = ctx.resume();
+            if (p && p.catch) p.catch(() => {});
+          } catch (_) {
+            /* ignore */
+          }
+        }
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        ctx = new AC();
+        if (ctx.state === 'suspended') {
+          const p = ctx.resume();
+          if (p && p.catch) p.catch(() => {});
+        }
+      } catch (_) {
+        ctx = null;
+      }
+    }
+
+    function ready() {
+      if (!enabled || !unlocked || !ctx) return false;
+      if (ctx.state === 'suspended') {
+        try {
+          const p = ctx.resume();
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {
+          /* ignore */
+        }
+      }
+      return true;
+    }
+
+    function tone(freq, dur, opts) {
+      if (!ready()) return;
+      const o = opts || {};
+      const t0 = ctx.currentTime + (o.delay || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const type = o.type || 'square';
+      const vol = o.vol == null ? 0.028 : o.vol;
+      const endFreq = o.to == null ? freq : o.to;
+      osc.type = type;
+      try {
+        osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+        if (endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+        }
+      } catch (_) {
+        osc.frequency.value = freq;
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + Math.min(0.012, dur * 0.3));
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    }
+
+    return {
+      unlock,
+      isEnabled() {
+        return enabled;
+      },
+      setEnabled(v) {
+        enabled = !!v;
+        if (enabled) {
+          unlocked = true;
+          if (!ctx) unlock();
+        }
+      },
+      click() {
+        tone(540, 0.045, { type: 'square', vol: 0.022 });
+      },
+      start() {
+        tone(392, 0.08, { type: 'square', vol: 0.024 });
+        tone(523, 0.1, { type: 'square', vol: 0.024, delay: 0.08 });
+      },
+      shoot(type) {
+        if (type === 1) {
+          tone(620, 0.07, { type: 'square', vol: 0.026, to: 260 });
+        } else if (type === 2) {
+          tone(360, 0.085, { type: 'sawtooth', vol: 0.03, to: 120 });
+          tone(900, 0.045, { type: 'square', vol: 0.014, to: 300 });
+        } else {
+          tone(880, 0.2, { type: 'sawtooth', vol: 0.028, to: 180 });
+        }
+      },
+      empty() {
+        const now = performance.now();
+        if (now - lastEmpty < 220) return;
+        lastEmpty = now;
+        tone(120, 0.09, { type: 'square', vol: 0.028, to: 90 });
+      },
+      enemyShoot(type) {
+        const now = performance.now();
+        if (now - lastEnemyShot < 50) return;
+        lastEnemyShot = now;
+        const f = type === 1 ? 260 : type === 2 ? 180 : 420;
+        tone(f, 0.09, { type: 'triangle', vol: 0.022, to: f * 0.55 });
+      },
+      hit() {
+        tone(170, 0.05, { type: 'square', vol: 0.022, to: 95 });
+      },
+      enemyDown() {
+        tone(560, 0.16, { type: 'triangle', vol: 0.04, to: 110 });
+        tone(280, 0.12, { type: 'square', vol: 0.018, to: 70, delay: 0.04 });
+      },
+      hurt() {
+        tone(170, 0.22, { type: 'sawtooth', vol: 0.05, to: 55 });
+      },
+      pickup() {
+        tone(660, 0.07, { type: 'square', vol: 0.03 });
+        tone(990, 0.1, { type: 'square', vol: 0.03, delay: 0.075 });
+      },
+      jump() {
+        tone(250, 0.12, { type: 'square', vol: 0.02, to: 480 });
+      },
+      land() {
+        tone(120, 0.055, { type: 'square', vol: 0.02, to: 70 });
+      },
+      transition() {
+        tone(170, 0.26, { type: 'triangle', vol: 0.03, to: 430 });
+      },
+      win() {
+        [523, 659, 784, 1047].forEach((f, i) => {
+          tone(f, 0.17, { type: 'square', vol: 0.032, delay: i * 0.12 });
+        });
+        tone(1319, 0.32, { type: 'square', vol: 0.03, delay: 0.52 });
+      },
+      lose() {
+        [330, 262, 196, 131].forEach((f, i) => {
+          tone(f, 0.22, { type: 'sawtooth', vol: 0.038, delay: i * 0.16 });
+        });
+      },
+      quit() {
+        tone(392, 0.1, { type: 'triangle', vol: 0.03 });
+        tone(294, 0.16, { type: 'triangle', vol: 0.03, delay: 0.1 });
+      },
+    };
+  })();
+
+  // ---------------------------------------------------------------------
+  // DOM
+  // ---------------------------------------------------------------------
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  ctx.imageSmoothingEnabled = false;
+
+  const els = {
+    body: document.body,
+    overlay: document.getElementById('overlay'),
+    cabMode: document.getElementById('cab-mode'),
+    btnPalette: document.getElementById('btn-palette'),
+    btnSound: document.getElementById('btn-sound'),
+    btnPause: document.getElementById('btn-pause'),
+    btnMenu: document.getElementById('btn-menu'),
+    missionScreen: document.getElementById('mission-screen'),
+    missionTitle: document.getElementById('mission-title'),
+    missionAuthor: document.getElementById('mission-author'),
+    missionBlurb: document.getElementById('mission-blurb'),
+    statEnergy: document.getElementById('stat-energy'),
+    statAmmo: document.getElementById('stat-ammo'),
+    statEnemies: document.getElementById('stat-enemies'),
+    statPoints: document.getElementById('stat-points'),
+    touchControls: document.getElementById('touch-controls'),
+  };
+
+  // ---------------------------------------------------------------------
+  // Game state
+  // ---------------------------------------------------------------------
+
+  function makeBullet() {
+    return { active: false, type: 1, tx: 0, ty: 0, u: 0, dir: 1 };
+  }
+
+  function makePlayer() {
+    return {
+      px: 1,
+      py: 1,
+      facing: 1, // 1 = right, 0 = left (TurnRight in the Pascal source)
+      energy: MAX_STAT,
+      ammo: [0, 0, 0],
+      points: 0,
+      mode: 'idle', // idle | walk | jump | fall
+      walkFromX: 1,
+      walkToX: 1,
+      walkTicks: 0,
+      jumpStartY: 1,
+      jumpTargetY: 1,
+      jumpSteps: 0,
+      jumpTicks: 0,
+      jumpDur: 0,
+      fallTicks: 0,
+      airActed: false,
+    };
+  }
+
+  const G = {
+    phase: 'menu', // menu | playing | paused | transition | result
+    campaignIndex: 0,
+    previewIndex: 0,
+    campaign: DATA.campaigns[0],
+    screenIndex: 0,
+    map: new Uint8Array(COLS * ROWS),
+    enemies: [],
+    playerBullet: makeBullet(),
+    player: makePlayer(),
+    transition: null,
+    result: null,
+    tick: 0,
+  };
+
+  // Deterministic RNG hook for the test harness (Math.random in normal play).
+  let rng = Math.random;
+  function rng5() {
+    return clamp(Math.floor(rng() * 5), 0, 4);
+  }
+
+  // Input state
+  const held = {
+    left: false,
+    right: false,
+    jump1: false,
+    jump2: false,
+    fire1: false,
+    fire2: false,
+    fire3: false,
+  };
+  const repeatTimers = {
+    left: 0,
+    right: 0,
+    jump1: 0,
+    jump2: 0,
+    fire1: 0,
+    fire2: 0,
+    fire3: 0,
+  };
+  const moveQueue = [];
+  const fireRequests = [];
+
+  const ACTION_NAMES = Object.keys(held);
+  const FIRE_ACTIONS = ['fire1', 'fire2', 'fire3'];
+  const MOVE_ACTIONS = ['left', 'right', 'jump1', 'jump2'];
+
+  function normalizeAction(action) {
+    if (typeof action !== 'string') return null;
+    let a = action.toLowerCase();
+    if (a === 'fire') a = 'fire1';
+    if (a === 'jump') a = 'jump2';
+    if (a === 'space') a = 'jump2';
+    if (a === 'enter') a = 'jump1';
+    return ACTION_NAMES.indexOf(a) !== -1 ? a : null;
+  }
+
+  // ---------------------------------------------------------------------
+  // Map helpers
+  // ---------------------------------------------------------------------
+
+  function mapIndex(x, y) {
+    return (y - 1) * COLS + (x - 1);
+  }
+
+  function tileAt(x, y) {
+    if (x < 1 || x > COLS || y < 1 || y > ROWS) return WALL_START;
+    return G.map[mapIndex(x, y)];
+  }
+
+  function isSolid(x, y) {
+    return tileAt(x, y) >= WALL_START;
+  }
+
+  function enemyAt(x, y) {
+    for (let i = 0; i < G.enemies.length; i++) {
+      const e = G.enemies[i];
+      if (e.alive && e.x === x && e.y === y) return e;
+    }
+    return null;
+  }
+
+  function aliveEnemyCount() {
+    let n = 0;
+    for (let i = 0; i < G.enemies.length; i++) if (G.enemies[i].alive) n++;
+    return n;
+  }
+
+  // ---------------------------------------------------------------------
+  // Loading a screen
+  // ---------------------------------------------------------------------
+
+  function makeEnemyFromCell(campaign, x, y, tile) {
+    const boss = tile >= 5;
+    const tier = boss ? tile - 4 : tile - 1; // 1..3 (weapon / HP bucket)
+    const hp = boss ? campaign.bossHp[tier - 1] : campaign.enemyHp[tier - 1];
+    return {
+      id: G.enemies.length,
+      x,
+      y,
+      tile, // 2..7: selects the sprite in tileImages
+      tier, // 1..3: fire type, damage formula and HP array
+      boss,
+      hp,
+      maxHp: hp,
+      alive: true,
+      bullet: makeBullet(),
+    };
+  }
+
+  function loadScreen(screenIndex, entryRow) {
+    const c = G.campaign;
+    G.screenIndex = screenIndex;
+    G.map = new Uint8Array(c.maps[screenIndex]);
+    G.enemies = [];
+
+    for (let y = 1; y <= ROWS; y++) {
+      for (let x = 1; x <= COLS; x++) {
+        const t = G.map[mapIndex(x, y)];
+        if (t >= 2 && t <= 7) {
+          G.enemies.push(makeEnemyFromCell(c, x, y, t));
+        }
+      }
+    }
+
+    G.playerBullet = makeBullet();
+
+    const p = G.player;
+    p.px = 1;
+    p.py = entryRow;
+    p.mode = 'idle';
+    p.walkFromX = p.px;
+    p.walkToX = p.px;
+    p.walkTicks = 0;
+    p.jumpTicks = 0;
+    p.jumpSteps = 0;
+    p.jumpDur = 0;
+    p.fallTicks = 0;
+    p.airActed = false;
+  }
+
+  // ---------------------------------------------------------------------
+  // Pickups, damage and combat
+  // ---------------------------------------------------------------------
+
+  function collectPickup() {
+    const p = G.player;
+    const idx = mapIndex(p.px, p.py);
+    const tile = G.map[idx];
+    if (tile < 8 || tile > 14) return false;
+
+    switch (tile) {
+      case 8:
+        if (p.ammo[0] < MAX_STAT) p.ammo[0] += 20;
+        break;
+      case 9:
+        if (p.ammo[1] < MAX_STAT) p.ammo[1] += 10;
+        break;
+      case 10:
+        if (p.ammo[2] < MAX_STAT) p.ammo[2] += 5;
+        break;
+      case 11:
+        p.points += 10;
+        break;
+      case 12:
+        p.points += 50;
+        break;
+      case 13:
+        p.points += 100;
+        break;
+      case 14:
+        if (p.energy < MAX_STAT) p.energy += 5;
+        break;
+      default:
+        break;
+    }
+
+    p.ammo[0] = clamp(p.ammo[0], 0, MAX_STAT);
+    p.ammo[1] = clamp(p.ammo[1], 0, MAX_STAT);
+    p.ammo[2] = clamp(p.ammo[2], 0, MAX_STAT);
+    if (p.energy > MAX_STAT) p.energy = MAX_STAT;
+    G.map[idx] = 0;
+    sfx.pickup();
+    return true;
+  }
+
+  function damageFor(type, currentHp) {
+    const r = rng5();
+    if (type === 1) return 20 + r;
+    if (type === 2) return 50 + r;
+    return Math.floor(currentHp / 2) - 10 - r;
+  }
+
+  function damagePlayer(type) {
+    const p = G.player;
+    const dmg = damageFor(type, p.energy);
+    p.energy -= dmg;
+    sfx.hurt();
+  }
+
+  function damageEnemy(enemy, type) {
+    if (!enemy.alive) return;
+    const dmg = damageFor(type, enemy.hp);
+    enemy.hp -= dmg;
+    sfx.hit();
+    if (enemy.hp < 1) {
+      enemy.alive = false;
+      enemy.hp = 0;
+      // The original map keeps the dead tile; clearing it lets us use the
+      // map array directly and avoids the dead-enemy projectile quirk.
+      const idx = mapIndex(enemy.x, enemy.y);
+      const t = G.map[idx];
+      if (t >= 2 && t <= 7) G.map[idx] = 0;
+      sfx.enemyDown();
+    }
+  }
+
+  function spawnBullet(b, x, y, type, dir) {
+    b.active = true;
+    b.type = type;
+    b.tx = x + dir;
+    b.ty = y;
+    b.u = 0; // distance travelled (in pixels) inside the current cell, 0..15
+    b.dir = dir;
+  }
+
+  function bulletPixelX(b) {
+    // u=0 is the entry edge of the cell along the direction of travel.
+    return (b.tx - 1) * CELL + (b.dir > 0 ? b.u : CELL - 1 - b.u);
+  }
+
+  function updateBullet(b, fromPlayer) {
+    if (!b.active) return;
+
+    // Collision is evaluated on the currently occupied target cell.
+    if (b.tx < 1 || b.tx > COLS || b.ty < 1 || b.ty > ROWS) {
+      b.active = false;
+      return;
+    }
+    if (tileAt(b.tx, b.ty) >= WALL_START) {
+      b.active = false;
+      return;
+    }
+
+    if (fromPlayer) {
+      const enemy = enemyAt(b.tx, b.ty);
+      if (enemy) {
+        damageEnemy(enemy, b.type);
+        b.active = false;
+        return;
+      }
+    } else {
+      const p = G.player;
+      if (b.tx === p.px && b.ty === p.py) {
+        damagePlayer(b.type);
+        b.active = false;
+        return;
+      }
+      const enemy = enemyAt(b.tx, b.ty);
+      if (enemy) {
+        // Enemy bullets hurt other enemies (original friendly-fire rule).
+        damageEnemy(enemy, b.type);
+        b.active = false;
+        return;
+      }
+    }
+
+    // 1 pixel per tick; wrap into the next cell at the cell edge.
+    b.u += 1;
+    if (b.u >= CELL) {
+      b.u = 0;
+      b.tx += b.dir;
+    }
+  }
+
+  function attemptFire(type) {
+    const p = G.player;
+    if (G.playerBullet.active) return false;
+    if (p.ammo[type - 1] < 1) {
+      sfx.empty();
+      return false;
+    }
+    p.ammo[type - 1] -= 1;
+    if (p.mode === 'fall') p.airActed = true;
+    const dir = p.facing === 1 ? 1 : -1;
+    spawnBullet(G.playerBullet, p.px, p.py, type, dir);
+    sfx.shoot(type);
+    return true;
+  }
+
+  // ---------------------------------------------------------------------
+  // Player movement state machine
+  // ---------------------------------------------------------------------
+
+  function startFall() {
+    const p = G.player;
+    if (p.py >= ROWS || isSolid(p.px, p.py + 1)) {
+      p.mode = 'idle';
+      p.fallTicks = 0;
+      p.airActed = false;
+      return false;
+    }
+    p.mode = 'fall';
+    p.fallTicks = 0;
+    p.airActed = false;
+    collectPickup();
+    return true;
+  }
+
+  function settleAfterArrival() {
+    const p = G.player;
+    p.mode = 'idle';
+    p.fallTicks = 0;
+    p.airActed = false;
+    collectPickup();
+    if (p.py < ROWS && !isSolid(p.px, p.py + 1)) {
+      startFall();
+    }
+  }
+
+  function startWalk(dir) {
+    const p = G.player;
+    const nx = p.px + dir;
+    if (nx < 1 || nx > COLS || isSolid(nx, p.py)) return false;
+    p.facing = dir > 0 ? 1 : 0;
+    p.mode = 'walk';
+    p.walkFromX = p.px;
+    p.walkToX = nx;
+    p.walkTicks = 0;
+    return true;
+  }
+
+  function finishWalk() {
+    const p = G.player;
+    p.px = p.walkToX;
+    p.mode = 'idle';
+    p.walkTicks = 0;
+    p.walkFromX = p.px;
+    p.walkToX = p.px;
+    collectPickup();
+    if (!isSolid(p.px, p.py + 1)) {
+      startFall();
+    }
+  }
+
+  function jumpRiseCells(hops) {
+    const p = G.player;
+    let k = 0;
+    for (let h = 1; h <= hops; h++) {
+      const ny = p.py - h;
+      if (ny < 1 || isSolid(p.px, ny)) break;
+      k = h;
+    }
+    return k;
+  }
+
+  function startJump(hops) {
+    const p = G.player;
+    if (p.mode !== 'idle') return false;
+    const k = jumpRiseCells(hops);
+    if (k < 1) return false;
+    p.mode = 'jump';
+    p.jumpStartY = p.py;
+    p.jumpTargetY = p.py - k;
+    p.jumpSteps = k;
+    p.jumpTicks = 0;
+    p.jumpDur = k * JUMP_TICKS;
+    p.airActed = false;
+    sfx.jump();
+    return true;
+  }
+
+  function advanceWalk() {
+    const p = G.player;
+    p.walkTicks += 1;
+    if (p.walkTicks >= WALK_TICKS) finishWalk();
+  }
+
+  function advanceJump() {
+    const p = G.player;
+    p.jumpTicks += 1;
+    const done = Math.min(p.jumpSteps, Math.floor(p.jumpTicks / JUMP_TICKS));
+    p.py = p.jumpStartY - done;
+    if (p.jumpTicks >= p.jumpDur) {
+      p.py = p.jumpTargetY;
+      p.mode = 'fall';
+      p.fallTicks = 0;
+      p.airActed = false;
+      collectPickup();
+      // Apex is free by construction, so the player immediately falls.
+      if (isSolid(p.px, p.py + 1) || p.py >= ROWS) {
+        p.mode = 'idle';
+      }
+    }
+  }
+
+  function completeFallDrop() {
+    const p = G.player;
+    p.py += 1;
+    p.fallTicks = 0;
+    p.airActed = false;
+    collectPickup();
+    if (p.py >= ROWS || isSolid(p.px, p.py + 1)) {
+      p.mode = 'idle';
+      p.airActed = false;
+      sfx.land();
+    }
+  }
+
+  function advanceFall() {
+    const p = G.player;
+    p.fallTicks += 1;
+    if (p.fallTicks >= FALL_TICKS) completeFallDrop();
+  }
+
+  function advancePlayerAnimation() {
+    const p = G.player;
+    if (p.mode === 'walk') advanceWalk();
+    else if (p.mode === 'jump') advanceJump();
+    else if (p.mode === 'fall') advanceFall();
+  }
+
+  // Air steering: at most one action per falling row. Moving sideways into a
+  // column with solid ground below lands immediately at the current row;
+  // otherwise the drop animation restarts in the new column.
+  function airMove(dir) {
+    const p = G.player;
+    p.airActed = true;
+    const nx = p.px + dir;
+    if (nx < 1 || nx > COLS || isSolid(nx, p.py)) {
+      return false; // blocked, but the row's action is still spent
+    }
+    p.px = nx;
+    p.facing = dir > 0 ? 1 : 0;
+    if (p.py >= ROWS || isSolid(p.px, p.py + 1)) {
+      p.mode = 'idle';
+      p.fallTicks = 0;
+      p.airActed = false;
+      collectPickup();
+      sfx.land();
+    } else {
+      p.fallTicks = 0;
+      p.airActed = true;
+      collectPickup();
+    }
+    return true;
+  }
+
+  // ---------------------------------------------------------------------
+  // Screen transitions, win / lose
+  // ---------------------------------------------------------------------
+
+  function beginTransition() {
+    if (G.phase !== 'playing') return;
+    if (G.screenIndex >= G.campaign.screens - 1) return;
+    const entryRow = G.player.py;
+    clearInputs();
+    G.transition = {
+      phase: 'out',
+      ticks: 0,
+      outDur: FADE_OUT_TICKS,
+      inDur: FADE_IN_TICKS,
+      nextScreen: G.screenIndex + 1,
+      entryRow,
+    };
+    G.phase = 'transition';
+    sfx.transition();
+    syncUi(true);
+  }
+
+  function advanceTransition() {
+    const tr = G.transition;
+    if (!tr) {
+      G.phase = 'playing';
+      return;
+    }
+    tr.ticks += 1;
+    if (tr.phase === 'out') {
+      if (tr.ticks >= tr.outDur) {
+        // The original keeps px reset to 1 and py unchanged across screens.
+        loadScreen(tr.nextScreen, tr.entryRow);
+        tr.phase = 'in';
+        tr.ticks = 0;
+        syncUi(true);
+      }
+    } else if (tr.ticks >= tr.inDur) {
+      G.transition = null;
+      G.phase = 'playing';
+      settleAfterArrival();
+      clearInputs();
+      syncUi(true);
+    }
+  }
+
+  function finishRun(kind) {
+    if (G.phase === 'result') return;
+    clearInputs();
+    G.phase = 'result';
+    G.result = {
+      kind,
+      campaignIndex: G.campaignIndex,
+      screenIndex: G.screenIndex,
+      points: G.player.points,
+      energy: G.player.energy,
+    };
+    if (kind === 'win') sfx.win();
+    else if (kind === 'lose') sfx.lose();
+    else sfx.quit();
+    showResultOverlay();
+    syncUi(true);
+  }
+
+  function startCampaign(index) {
+    const c = DATA.campaigns[index];
+    if (!c) return;
+    clearInputs();
+    G.campaignIndex = index;
+    G.previewIndex = index;
+    G.campaign = c;
+    G.screenIndex = 0;
+    G.result = null;
+    G.transition = null;
+    G.tick = 0;
+
+    const p = G.player;
+    p.energy = MAX_STAT;
+    p.ammo = c.startAmmo.slice();
+    p.points = 0;
+    p.facing = 1;
+
+    loadScreen(0, 1);
+    G.phase = 'transition';
+    G.transition = {
+      phase: 'in',
+      ticks: 0,
+      outDur: FADE_IN_TICKS,
+      inDur: FADE_IN_TICKS,
+      nextScreen: 0,
+      entryRow: 1,
+    };
+
+    hideOverlay();
+    tickAcc = 0;
+    sfx.start();
+    syncUi(true);
+    focusCanvas();
+  }
+
+  function setMenuPreview(index) {
+    const i = clamp(index | 0, 0, DATA.campaigns.length - 1);
+    const c = DATA.campaigns[i];
+    G.previewIndex = i;
+    G.campaignIndex = i;
+    G.campaign = c;
+    G.screenIndex = 0;
+    G.result = null;
+    G.transition = null;
+    G.tick = 0;
+
+    const p = G.player;
+    p.energy = MAX_STAT;
+    p.ammo = c.startAmmo.slice();
+    p.points = 0;
+    p.facing = 1;
+
+    loadScreen(0, 1);
+
+    // Let the attract preview settle on the first floor below (1,1).
+    let y = 1;
+    while (y < ROWS && !isSolid(1, y + 1)) y++;
+    p.py = y;
+    p.mode = 'idle';
+    collectPickup();
+
+    markPreviewCard();
+    syncUi(true);
+  }
+
+  // ---------------------------------------------------------------------
+  // Input processing
+  // ---------------------------------------------------------------------
+
+  function clearInputs() {
+    for (const a of ACTION_NAMES) {
+      held[a] = false;
+      repeatTimers[a] = 0;
+    }
+    moveQueue.length = 0;
+    fireRequests.length = 0;
+  }
+
+  function pushMoveAction(action) {
+    if (moveQueue.length >= MAX_MOVE_QUEUE) moveQueue.shift();
+    moveQueue.push({ type: action, ttl: QUEUE_TTL });
+  }
+
+  function pushFireRequest(type) {
+    if (fireRequests.length >= 4) fireRequests.shift();
+    fireRequests.push(type);
+  }
+
+  function pressAction(rawAction, source) {
+    if (G.phase !== 'playing') return false;
+    const action = normalizeAction(rawAction);
+    if (!action) return false;
+    if (held[action]) return false;
+    held[action] = true;
+
+    if (action === 'left' || action === 'right') {
+      pushMoveAction(action);
+      repeatTimers[action] = ARROW_REPEAT;
+    } else if (action === 'jump1' || action === 'jump2') {
+      pushMoveAction(action);
+      repeatTimers[action] = 0;
+    } else if (action === 'fire1' || action === 'fire2' || action === 'fire3') {
+      pushFireRequest(Number(action.slice(4)));
+      repeatTimers[action] = FIRE_REPEAT;
+    }
+    return true;
+  }
+
+  function releaseAction(rawAction) {
+    const action = normalizeAction(rawAction);
+    if (!action) return;
+    held[action] = false;
+    repeatTimers[action] = 0;
+  }
+
+  function tickHeldInputs() {
+    for (const a of ['left', 'right']) {
+      if (!held[a]) continue;
+      if (repeatTimers[a] > 0) repeatTimers[a] -= 1;
+      if (repeatTimers[a] <= 0) {
+        if (!moveQueue.some((q) => q.type === a)) pushMoveAction(a);
+        repeatTimers[a] = ARROW_REPEAT;
+      }
+    }
+    for (const a of FIRE_ACTIONS) {
+      if (!held[a]) continue;
+      if (repeatTimers[a] > 0) repeatTimers[a] -= 1;
+      if (repeatTimers[a] <= 0) {
+        if (fireRequests.length === 0) pushFireRequest(Number(a.slice(4)));
+        repeatTimers[a] = FIRE_REPEAT;
+      }
+    }
+  }
+
+  function canProcessMoveHead() {
+    const p = G.player;
+    if (p.mode === 'jump' || p.mode === 'walk') return false;
+    if (p.mode === 'fall' && p.airActed) return false;
+    return true;
+  }
+
+  function executeMoveAction(action) {
+    const p = G.player;
+
+    if (p.mode === 'fall') {
+      // Falling: one action per row. Jump requests are simply consumed.
+      if (action === 'jump1' || action === 'jump2') return;
+      if (action === 'left') {
+        if (p.facing === 1) {
+          p.facing = 0;
+          p.airActed = true;
+        } else {
+          airMove(-1);
+        }
+        return;
+      }
+      if (action === 'right') {
+        if (p.px >= COLS) {
+          if (G.screenIndex < G.campaign.screens - 1) {
+            beginTransition();
+          } else {
+            p.airActed = true;
+          }
+          return;
+        }
+        if (p.facing === 0) {
+          p.facing = 1;
+          p.airActed = true;
+        } else {
+          airMove(1);
+        }
+      }
+      return;
+    }
+
+    // Grounded (idle; walk and jump requests wait in the queue).
+    if (p.mode !== 'idle') return;
+
+    if (action === 'left') {
+      if (p.px > 1 && p.facing === 0 && !isSolid(p.px - 1, p.py)) {
+        startWalk(-1);
+      } else if (p.facing === 1) {
+        // Turn to face left. (Unlike the Pascal source, this also works at
+        // the left edge so the player is never stuck facing right there.)
+        p.facing = 0;
+      }
+      return;
+    }
+
+    if (action === 'right') {
+      if (p.px >= COLS) {
+        if (G.screenIndex < G.campaign.screens - 1) {
+          beginTransition();
+        } else if (p.facing === 0) {
+          p.facing = 1;
+        }
+        return;
+      }
+      if (p.facing === 0) {
+        p.facing = 1;
+      } else if (!isSolid(p.px + 1, p.py)) {
+        startWalk(1);
+      }
+      return;
+    }
+
+    if (action === 'jump1') {
+      startJump(1);
+    } else if (action === 'jump2') {
+      startJump(2);
+    }
+  }
+
+  function processMoveQueue() {
+    if (!moveQueue.length) return;
+    if (!canProcessMoveHead()) return;
+    const item = moveQueue.shift();
+    executeMoveAction(item.type);
+  }
+
+  function processFireRequests() {
+    if (!fireRequests.length) return;
+    const p = G.player;
+    if (p.mode === 'jump') return; // buffered until the apex
+    if (p.mode === 'fall' && p.airActed) {
+      // The row's single action was already used.
+      fireRequests.length = 0;
+      return;
+    }
+    const type = fireRequests.shift();
+    attemptFire(type);
+  }
+
+  // ---------------------------------------------------------------------
+  // One simulation tick
+  // ---------------------------------------------------------------------
+
+  function stepTick() {
+    if (G.phase !== 'playing') return;
+    G.tick += 1;
+
+    // Expire stale buffered actions.
+    for (let i = moveQueue.length - 1; i >= 0; i--) {
+      moveQueue[i].ttl -= 1;
+      if (moveQueue[i].ttl <= 0) moveQueue.splice(i, 1);
+    }
+
+    tickHeldInputs();
+    processMoveQueue();
+    if (G.phase !== 'playing') return;
+
+    processFireRequests();
+    if (G.phase !== 'playing') return;
+
+    advancePlayerAnimation();
+
+    // MovAll order: player projectile, then enemies decide to shoot, then
+    // every enemy projectile moves (including ones just fired).
+    updateBullet(G.playerBullet, true);
+
+    const p = G.player;
+    for (let i = 0; i < G.enemies.length; i++) {
+      const e = G.enemies[i];
+      if (e.alive && !e.bullet.active && e.y === p.py) {
+        const dir = e.x < p.px ? 1 : -1;
+        spawnBullet(e.bullet, e.x, e.y, e.tier, dir);
+        sfx.enemyShoot(e.tier);
+      }
+    }
+
+    for (let i = 0; i < G.enemies.length; i++) {
+      const e = G.enemies[i];
+      if (e.bullet.active) updateBullet(e.bullet, false);
+    }
+
+    // Lose takes precedence if the last enemy and the player fall together.
+    if (p.energy < 1) {
+      finishRun('lose');
+      return;
+    }
+    if (G.screenIndex === G.campaign.screens - 1 && aliveEnemyCount() === 0) {
+      finishRun('win');
+      return;
+    }
+
+    syncUi(false);
+  }
+
+  // ---------------------------------------------------------------------
+  // Rendering (320 x 200 framebuffer)
+  // ---------------------------------------------------------------------
+
+  function drawSprite(key, x, y, flip) {
+    const c = sprite(key, !!flip);
+    if (c) ctx.drawImage(c, x | 0, y | 0);
+  }
+
+  function hline(x1, x2, y, colorIndex) {
+    ctx.fillStyle = color(colorIndex);
+    ctx.fillRect(x1, y, x2 - x1 + 1, 1);
+  }
+
+  function drawHud() {
+    const p = G.player;
+    const tiles = G.campaign.tileImages;
+
+    // Icons, exactly where MenuBaixo puts them.
+    drawSprite(tiles['8'], 2, 159, false); // Balas[1] (ammo 1 pickup sprite)
+    drawSprite(tiles['9'], 22, 160, false); // Balas[2]
+    drawSprite(tiles['10'], 38, 160, false); // Balas[3]
+    drawSprite(tiles['14'], 57, 159, false); // Saude
+
+    // Green HUD floor rows 180..199.
+    ctx.fillStyle = color(C_GREEN);
+    ctx.fillRect(0, 180, W, 20);
+
+    const a1 = clamp(p.ammo[0] | 0, 0, MAX_STAT);
+    const a2 = clamp(p.ammo[1] | 0, 0, MAX_STAT);
+    const a3 = clamp(p.ammo[2] | 0, 0, MAX_STAT);
+    const en = clamp(p.energy | 0, 0, MAX_STAT);
+
+    // Ammo 1, 2, 3 red tens.
+    for (let cnt = 1; cnt <= Math.floor(a1 / 10); cnt++) hline(2, 18, 200 - cnt, C_RED);
+    for (let cnt = 1; cnt <= Math.floor(a2 / 10); cnt++) hline(22, 38, 200 - cnt, C_RED);
+    for (let cnt = 1; cnt <= Math.floor(a3 / 10); cnt++) hline(42, 58, 200 - cnt, C_RED);
+
+    // Ammo 1, 2, 3 blue units.
+    for (let cnt = 1; cnt <= a1 % 10; cnt++) hline(16, 18, 200 - cnt * 2, C_BLUE);
+    for (let cnt = 1; cnt <= a2 % 10; cnt++) hline(36, 38, 200 - cnt * 2, C_BLUE);
+    for (let cnt = 1; cnt <= a3 % 10; cnt++) hline(56, 58, 200 - cnt * 2, C_BLUE);
+
+    // Energy: red tens, yellow units.
+    for (let cnt = 1; cnt <= Math.floor(en / 10); cnt++) hline(60, 76, 200 - cnt, C_RED);
+    for (let cnt = 1; cnt <= en % 10; cnt++) hline(62, 74, 200 - cnt * 2, C_YELLOW);
+  }
+
+  function playerPixelPos() {
+    const p = G.player;
+    let x = (p.px - 1) * CELL;
+    let y = (p.py - 1) * CELL;
+    if (p.mode === 'walk') {
+      const t = clamp(p.walkTicks / WALK_TICKS, 0, 1);
+      x = (lerp(p.walkFromX, p.walkToX, t) - 1) * CELL;
+      y = (p.py - 1) * CELL;
+    } else if (p.mode === 'jump') {
+      const visualRow = p.jumpStartY - p.jumpTicks / JUMP_TICKS;
+      x = (p.px - 1) * CELL;
+      y = (visualRow - 1) * CELL;
+    } else if (p.mode === 'fall') {
+      const visualRow = p.py + p.fallTicks / FALL_TICKS;
+      x = (p.px - 1) * CELL;
+      y = (visualRow - 1) * CELL;
+    }
+    return { x, y };
+  }
+
+  function drawBullet(b, weaponImages) {
+    if (!b.active) return;
+    const key = weaponImages[b.type - 1];
+    if (!key) return;
+    drawSprite(key, bulletPixelX(b), (b.ty - 1) * CELL, b.dir < 0);
+  }
+
+  function render() {
+    const p = G.player;
+    const c = G.campaign;
+    const tiles = c.tileImages;
+
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+
+    // Map tiles. Enemy cells (2..7) are drawn from live enemy state below.
+    for (let y = 1; y <= ROWS; y++) {
+      for (let x = 1; x <= COLS; x++) {
+        const t = G.map[mapIndex(x, y)];
+        if (t === 0) continue;
+        if (t >= 2 && t <= 7) continue;
+        const key = tiles[String(t)];
+        if (key) drawSprite(key, (x - 1) * CELL, (y - 1) * CELL, false);
+      }
+    }
+
+    // Enemies. Natural art faces right; enemies at or to the right of the
+    // player are mirrored to face left (ShowMap's cntx >= px rule).
+    for (let i = 0; i < G.enemies.length; i++) {
+      const e = G.enemies[i];
+      if (!e.alive) continue;
+      const key = tiles[String(e.tile)];
+      if (!key) continue;
+      drawSprite(key, (e.x - 1) * CELL, (e.y - 1) * CELL, e.x >= p.px);
+    }
+
+    // White separator and HUD.
+    ctx.fillStyle = color(C_WHITE);
+    ctx.fillRect(0, 160, W, 1);
+    drawHud();
+
+    // Player. Natural SuperDog faces right; flip when facing left.
+    const pos = playerPixelPos();
+    drawSprite(tiles['1'], pos.x, pos.y, p.facing === 0);
+
+    // Projectiles (weapon images from Level.W1..W3).
+    drawBullet(G.playerBullet, c.weaponImages);
+    for (let i = 0; i < G.enemies.length; i++) {
+      const eb = G.enemies[i].bullet;
+      if (eb.active) drawBullet(eb, c.weaponImages);
+    }
+
+    // Fade overlay during screen changes / campaign start.
+    if (G.transition) {
+      const tr = G.transition;
+      const dur = tr.phase === 'out' ? tr.outDur : tr.inDur;
+      const t = clamp(tr.ticks / dur, 0, 1);
+      const alpha = tr.phase === 'out' ? t : 1 - t;
+      if (alpha > 0.001) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Overlays & DOM UI
+  // ---------------------------------------------------------------------
+
+  let lastUiKey = '';
+
+  function overlayCard(extraClass, kicker, title, body, actions) {
+    return (
+      '<div class="overlay-card ' +
+      extraClass +
+      '">' +
+      '<div class="overlay-kicker">' +
+      escapeHtml(kicker) +
+      '</div>' +
+      '<h2>' +
+      escapeHtml(title) +
+      '</h2>' +
+      body +
+      '<div class="overlay-actions">' +
+      actions +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  function markPreviewCard() {
+    if (!els.overlay) return;
+    const cards = els.overlay.querySelectorAll('[data-campaign]');
+    for (const card of cards) {
+      const isCurrent = Number(card.dataset.campaign) === G.previewIndex;
+      card.classList.toggle('is-preview', isCurrent);
+      card.setAttribute('aria-current', isCurrent ? 'true' : 'false');
+    }
+  }
+
+  function menuHtml() {
+    const cards = DATA.campaigns
+      .map((c, i) => {
+        const info = CAMPAIGN_INFO[i];
+        const label = escapeHtml(c.label);
+        return (
+          '<button type="button" class="campaign-btn" data-campaign="' +
+          i +
+          '" aria-label="Play campaign ' +
+          label +
+          '">' +
+          '<span class="campaign-index">0' +
+          (i + 1) +
+          '</span>' +
+          '<span class="campaign-info"><strong>' +
+          label +
+          '</strong><small>' +
+          info.screens +
+          ' screens · ' +
+          info.enemyCount +
+          ' enemies' +
+          (info.patched ? ' · accessible fix' : '') +
+          '</small></span>' +
+          '<span class="campaign-go" aria-hidden="true">▶</span>' +
+          '</button>'
+        );
+      })
+      .join('');
+
+    const patched = DATA.campaigns.some((c) => c.id === 'SILVIA2');
+    return (
+      '<div class="menu-card">' +
+      '<div class="menu-kicker">DOS · 1998 → BROWSER</div>' +
+      '<h1 class="menu-title">TOP<span>DOG</span></h1>' +
+      '<p class="menu-sub">Choose a campaign, clear every screen and take SuperDog to the final boss.</p>' +
+      '<div class="campaign-grid" role="list" aria-label="Campaigns">' +
+      cards +
+      '</div>' +
+      '<p class="menu-hint"><kbd>←</kbd> <kbd>→</kbd> walk · <kbd>Space</kbd> jump 2 · <kbd>Enter</kbd> jump 1 · <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> fire</p>' +
+      '<p class="menu-foot">Hover or focus a campaign to preview its first screen. Original sprite art, maps, HUD and VGA BIOS palette.' +
+      (patched ? ' SILVIA2 includes one accessibility fix so its final boss can be reached.' : '') +
+      '</p>' +
+      '</div>'
+    );
+  }
+
+  function focusElement(el) {
+    if (!el) return;
+    try {
+      el.focus({ preventScroll: true });
+    } catch (_) {
+      try {
+        el.focus();
+      } catch (__) {
+        /* ignore */
+      }
+    }
+  }
+
+  function focusCanvas() {
+    focusElement(canvas);
+  }
+
+  function hideOverlay() {
+    els.overlay.hidden = true;
+    els.overlay.innerHTML = '';
+    els.overlay.className = 'overlay';
+  }
+
+  function showMenu() {
+    clearInputs();
+    G.phase = 'menu';
+    G.transition = null;
+    G.result = null;
+    els.overlay.hidden = false;
+    els.overlay.className = 'overlay overlay--menu';
+    els.overlay.setAttribute('aria-label', 'TopDog campaign menu');
+    els.overlay.innerHTML = menuHtml();
+
+    setMenuPreview(G.previewIndex);
+
+    const cards = els.overlay.querySelectorAll('[data-campaign]');
+    for (const card of cards) {
+      const idx = Number(card.dataset.campaign);
+      card.addEventListener('mouseenter', () => {
+        if (G.phase === 'menu') setMenuPreview(idx);
+      });
+      card.addEventListener('focus', () => {
+        if (G.phase === 'menu') setMenuPreview(idx);
+      });
+      card.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.click();
+        startCampaign(idx);
+      });
+    }
+
+    markPreviewCard();
+    syncUi(true);
+    const current = els.overlay.querySelector('[data-campaign="' + G.previewIndex + '"]');
+    focusElement(current || cards[0]);
+  }
+
+  function pauseGame() {
+    if (G.phase !== 'playing') return;
+    clearInputs();
+    G.phase = 'paused';
+    tickAcc = 0;
+
+    els.overlay.hidden = false;
+    els.overlay.className = 'overlay overlay--pause';
+    els.overlay.setAttribute('aria-label', 'Game paused');
+    els.overlay.innerHTML = overlayCard(
+      'overlay-card--pause',
+      G.campaign.label + ' · Screen ' + (G.screenIndex + 1) + ' / ' + G.campaign.screens,
+      'Paused',
+      '<p>The simulation is frozen. Energy, ammo and every bullet stay exactly where you left them.</p>',
+      '<button type="button" class="btn btn-primary" data-act="resume">Resume</button>' +
+        '<button type="button" class="btn" data-act="restart">Restart campaign</button>' +
+        '<button type="button" class="btn btn-ghost" data-act="quit">Abandon</button>' +
+        '<button type="button" class="btn btn-ghost" data-act="menu">Choose campaign</button>'
+    );
+
+    bindOverlayActions(els.overlay, {
+      resume: resumeGame,
+      restart: () => startCampaign(G.campaignIndex),
+      quit: () => finishRun('quit'),
+      menu: showMenu,
+    });
+
+    syncUi(true);
+    focusElement(els.overlay.querySelector('[data-act="resume"]'));
+  }
+
+  function resumeGame() {
+    if (G.phase !== 'paused') return;
+    hideOverlay();
+    G.phase = 'playing';
+    clearInputs();
+    tickAcc = 0;
+    syncUi(true);
+    focusCanvas();
+  }
+
+  function showResultOverlay() {
+    const r = G.result;
+    const c = G.campaign;
+    let kindClass = 'overlay-card--quit';
+    let kicker = 'Campaign abandoned';
+    let title = 'Cobarde, Desististe';
+    let copy = 'You left ' + escapeHtml(c.label) + ' before the end. The enemies are still out there.';
+    if (r.kind === 'win') {
+      kindClass = 'overlay-card--win';
+      kicker = 'Campaign complete';
+      title = 'Parabéns, passaste!';
+      copy = 'Every enemy is down. SuperDog cleared ' + escapeHtml(c.label) + '.';
+    } else if (r.kind === 'lose') {
+      kindClass = 'overlay-card--lose';
+      kicker = 'Energy depleted';
+      title = 'PALHAÇÃO, PERDES-TE';
+      copy = 'The energy bar ran dry on ' + escapeHtml(c.label) + ', screen ' + (r.screenIndex + 1) + '.';
+    }
+
+    const hasNext = r.kind === 'win' && r.campaignIndex < DATA.campaigns.length - 1;
+    const primary = hasNext
+      ? '<button type="button" class="btn btn-primary" data-act="next">Next campaign</button>'
+      : '<button type="button" class="btn btn-primary" data-act="replay">' +
+        (r.kind === 'win' ? 'Play again' : 'Try again') +
+        '</button>';
+    const replaySecondary =
+      hasNext ? '<button type="button" class="btn" data-act="replay">Play again</button>' : '';
+    const actions = primary + replaySecondary + '<button type="button" class="btn btn-ghost" data-act="menu">Choose campaign</button>';
+
+    const body =
+      '<div class="result-points">' +
+      r.points +
+      ' PONTOS</div>' +
+      '<p class="result-meta">' +
+      escapeHtml(c.label) +
+      ' · Screen ' +
+      (r.screenIndex + 1) +
+      ' / ' +
+      c.screens +
+      ' · Energy ' +
+      Math.max(0, r.energy) +
+      '</p>' +
+      '<p>' +
+      copy +
+      '</p>';
+
+    els.overlay.hidden = false;
+    els.overlay.className = 'overlay overlay--result overlay--' + r.kind;
+    els.overlay.setAttribute('aria-label', 'Campaign result');
+    els.overlay.innerHTML = overlayCard(kindClass, kicker, title, body, actions);
+
+    bindOverlayActions(els.overlay, {
+      replay: () => startCampaign(r.campaignIndex),
+      next: () => startCampaign(Math.min(DATA.campaigns.length - 1, r.campaignIndex + 1)),
+      menu: showMenu,
+    });
+
+    focusElement(els.overlay.querySelector('.btn-primary'));
+  }
+
+  function bindOverlayActions(root, handlers) {
+    const buttons = root.querySelectorAll('[data-act]');
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.act;
+        const fn = handlers[act];
+        if (!fn) return;
+        sfx.unlock();
+        sfx.click();
+        fn();
+      });
+    }
+  }
+
+  function cabinetModeLabel() {
+    if (G.phase === 'menu') return 'ATTRACT MODE';
+    if (G.phase === 'playing') return 'PLAYING';
+    if (G.phase === 'paused') return 'PAUSED';
+    if (G.phase === 'transition') {
+      if (G.transition && G.transition.phase === 'out') return 'LOADING SCREEN…';
+      if (G.transition && G.transition.phase === 'in' && G.transition.nextScreen === 0) return 'STARTING…';
+      return 'ENTERING SCREEN…';
+    }
+    if (G.phase === 'result' && G.result) {
+      if (G.result.kind === 'win') return 'VICTORY';
+      if (G.result.kind === 'lose') return 'GAME OVER';
+      return 'ABANDONED';
+    }
+    return '';
+  }
+
+  function syncUi(force) {
+    const p = G.player;
+    const c = G.campaign;
+    const alive = aliveEnemyCount();
+    const total = G.enemies.length;
+    const uiKey = [
+      G.phase,
+      G.campaignIndex,
+      G.screenIndex,
+      Math.round(p.energy),
+      p.ammo[0],
+      p.ammo[1],
+      p.ammo[2],
+      p.points,
+      alive,
+      total,
+      G.transition ? G.transition.phase + ':' + G.transition.nextScreen : '',
+    ].join('|');
+    if (!force && uiKey === lastUiKey) return;
+    lastUiKey = uiKey;
+
+    els.body.dataset.phase = G.phase;
+    els.cabMode.textContent = cabinetModeLabel();
+
+    els.missionScreen.textContent = 'Screen ' + (G.screenIndex + 1) + ' / ' + c.screens;
+    els.missionTitle.textContent = c.label;
+    els.missionAuthor.textContent = 'Map by ' + c.author;
+    els.missionBlurb.textContent = BLURBS[c.id] || 'Clear every screen and reach the final boss.';
+
+    els.statEnergy.textContent = Math.max(0, Math.round(p.energy)) + ' / ' + MAX_STAT;
+    els.statAmmo.textContent = p.ammo[0] + ' / ' + p.ammo[1] + ' / ' + p.ammo[2];
+    els.statEnemies.textContent = String(alive);
+    els.statPoints.textContent = String(p.points);
+    els.statEnergy.classList.toggle('is-low', p.energy <= 40);
+
+    // Sidebar buttons.
+    const canPause = G.phase === 'playing' || G.phase === 'paused';
+    els.btnPause.disabled = !canPause;
+    els.btnPause.textContent = G.phase === 'paused' ? 'Resume (Esc)' : 'Pause (Esc)';
+    els.btnMenu.disabled = G.phase === 'menu' || G.phase === 'transition';
+  }
+
+  // ---------------------------------------------------------------------
+  // Event wiring
+  // ---------------------------------------------------------------------
+
+  function mapEventKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return null;
+    const key = e.key;
+    if (key === 'ArrowLeft') return 'left';
+    if (key === 'ArrowRight') return 'right';
+    if (key === ' ' || key === 'Spacebar' || e.code === 'Space') return 'jump2';
+    if (key === 'Enter') return 'jump1';
+    if (key === 'a' || key === 'A') return 'fire1';
+    if (key === 's' || key === 'S') return 'fire2';
+    if (key === 'd' || key === 'D') return 'fire3';
+    return null;
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    const tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+  }
+
+  window.addEventListener('pointerdown', () => sfx.unlock(), { capture: true, passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (isEditableTarget(e.target)) return;
+    const action = mapEventKey(e);
+
+    if (action) {
+      if (G.phase === 'playing') {
+        e.preventDefault();
+        sfx.unlock();
+        if (e.repeat) return;
+        pressAction(action, 'keyboard');
+        return;
+      }
+      if (G.phase === 'transition') {
+        e.preventDefault();
+        return;
+      }
+      // In menu / paused / result, let Space/Enter activate the focused
+      // overlay button and let arrows scroll the overlay if needed.
+      return;
+    }
+
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      if (G.phase === 'playing') {
+        e.preventDefault();
+        pauseGame();
+      } else if (G.phase === 'paused') {
+        e.preventDefault();
+        resumeGame();
+      }
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const action = mapEventKey(e);
+    if (action) releaseAction(action);
+  });
+
+  window.addEventListener('blur', () => {
+    clearInputs();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInputs();
+  });
+
+  // Sidebar buttons.
+  els.btnPause.addEventListener('click', () => {
+    if (G.phase === 'playing') pauseGame();
+    else if (G.phase === 'paused') resumeGame();
+  });
+
+  els.btnMenu.addEventListener('click', () => {
+    if (G.phase === 'menu' || G.phase === 'transition') return;
+    sfx.unlock();
+    sfx.click();
+    showMenu();
+  });
+
+  // Top bar toggles.
+  els.btnPalette.addEventListener('click', () => {
+    sfx.unlock();
+    sfx.click();
+    paletteName = paletteName === 'bios' ? 'paint' : 'bios';
+    updatePaletteButton();
+  });
+
+  function updatePaletteButton() {
+    const isBios = paletteName === 'bios';
+    els.btnPalette.textContent = isBios ? 'Palette: VGA BIOS' : 'Palette: Paint 6×6×6';
+    els.btnPalette.title = isBios
+      ? 'Authentic VGA BIOS palette (click for the alternate Paint palette)'
+      : 'Alternate Paint 6×6×6 palette (click for the authentic VGA BIOS palette)';
+  }
+
+  let soundEnabled = true;
+  els.btnSound.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    sfx.setEnabled(soundEnabled);
+    els.btnSound.textContent = soundEnabled ? 'Sound: On' : 'Sound: Off';
+    els.btnSound.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+    if (soundEnabled) sfx.click();
+  });
+
+  // Touch controls.
+  const touchButtons = els.touchControls.querySelectorAll('[data-action]');
+  for (const btn of touchButtons) {
+    const action = btn.dataset.action;
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sfx.unlock();
+      btn.classList.add('is-down');
+      pressAction(action, 'touch');
+      try {
+        btn.setPointerCapture(e.pointerId);
+      } catch (_) {
+        /* ignore */
+      }
+    });
+    const up = (e) => {
+      if (e) e.preventDefault();
+      btn.classList.remove('is-down');
+      releaseAction(action);
+    };
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('lostpointercapture', () => {
+      btn.classList.remove('is-down');
+      releaseAction(action);
+    });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  // Clicking the canvas ensures keyboard focus goes to the game.
+  canvas.addEventListener('pointerdown', () => {
+    if (G.phase === 'playing') focusCanvas();
+  });
+
+  // ---------------------------------------------------------------------
+  // Main loop
+  // ---------------------------------------------------------------------
+
+  let frozen = false;
+  let tickAcc = 0;
+  let lastTime = performance.now();
+
+  function advanceOneTick() {
+    if (G.phase === 'playing') stepTick();
+    else if (G.phase === 'transition') advanceTransition();
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(80, Math.max(0, now - lastTime));
+    lastTime = now;
+
+    if (!frozen && (G.phase === 'playing' || G.phase === 'transition')) {
+      tickAcc += dt;
+      let guard = 0;
+      while (tickAcc >= TICK_MS && guard < 5) {
+        tickAcc -= TICK_MS;
+        guard += 1;
+        advanceOneTick();
+        if (G.phase !== 'playing' && G.phase !== 'transition') {
+          tickAcc = 0;
+          break;
+        }
+      }
+      if (guard >= 5) tickAcc = 0;
+    } else {
+      tickAcc = 0;
+    }
+
+    render();
+  }
+
+  // ---------------------------------------------------------------------
+  // Debug / test API (used by tests and for inspecting state; not linked in UI)
+  // ---------------------------------------------------------------------
+
+  function stateSnapshot() {
+    const p = G.player;
+    return {
+      phase: G.phase,
+      campaignIndex: G.campaignIndex,
+      campaignId: G.campaign.id,
+      screenIndex: G.screenIndex,
+      screenCount: G.campaign.screens,
+      previewIndex: G.previewIndex,
+      tick: G.tick,
+      player: {
+        px: p.px,
+        py: p.py,
+        facing: p.facing === 1 ? 'right' : 'left',
+        facingValue: p.facing,
+        energy: p.energy,
+        ammo: p.ammo.slice(),
+        points: p.points,
+        mode: p.mode,
+        airActed: p.airActed,
+        walkTicks: p.walkTicks,
+        jumpTicks: p.jumpTicks,
+        fallTicks: p.fallTicks,
+      },
+      enemies: G.enemies.map((e) => ({
+        id: e.id,
+        x: e.x,
+        y: e.y,
+        tile: e.tile,
+        tier: e.tier,
+        boss: e.boss,
+        hp: e.hp,
+        maxHp: e.maxHp,
+        alive: e.alive,
+        bullet: e.bullet.active
+          ? { tx: e.bullet.tx, ty: e.bullet.ty, u: e.bullet.u, dir: e.bullet.dir, type: e.bullet.type }
+          : null,
+      })),
+      playerBullet: G.playerBullet.active
+        ? {
+            tx: G.playerBullet.tx,
+            ty: G.playerBullet.ty,
+            u: G.playerBullet.u,
+            dir: G.playerBullet.dir,
+            type: G.playerBullet.type,
+          }
+        : null,
+      map: Array.from(G.map),
+      moveQueue: moveQueue.map((q) => ({ type: q.type, ttl: q.ttl })),
+      fireRequests: fireRequests.slice(),
+      transition: G.transition
+        ? { phase: G.transition.phase, ticks: G.transition.ticks, nextScreen: G.transition.nextScreen, entryRow: G.transition.entryRow }
+        : null,
+      result: G.result ? Object.assign({}, G.result) : null,
+      palette: paletteName,
+    };
+  }
+
+  window.TopDog = {
+    getState: stateSnapshot,
+    campaigns: DATA.campaigns.map((c, i) => ({
+      id: c.id,
+      label: c.label,
+      author: c.author,
+      screens: c.screens,
+      startAmmo: c.startAmmo.slice(),
+      enemyHp: c.enemyHp.slice(),
+      bossHp: c.bossHp.slice(),
+      patches: c.patches ? JSON.parse(JSON.stringify(c.patches)) : [],
+      info: Object.assign({}, CAMPAIGN_INFO[i]),
+    })),
+    debug: {
+      freeze(value) {
+        frozen = !!value;
+        tickAcc = 0;
+      },
+      step(n) {
+        const count = n == null ? 1 : Math.max(0, n | 0);
+        for (let i = 0; i < count; i++) advanceOneTick();
+        render();
+      },
+      press(action) {
+        return pressAction(action, 'debug');
+      },
+      release(action) {
+        releaseAction(action);
+      },
+      tap(action, waitTicks) {
+        const ok = pressAction(action, 'debug');
+        releaseAction(action);
+        const wait = waitTicks == null ? 1 : waitTicks;
+        if (wait > 0) {
+          for (let i = 0; i < wait; i++) advanceOneTick();
+          render();
+        }
+        return ok;
+      },
+      setRng(fn) {
+        rng = typeof fn === 'function' ? fn : Math.random;
+      },
+      startCampaign(index) {
+        startCampaign(index);
+        render();
+      },
+      showMenu() {
+        showMenu();
+        render();
+      },
+      warp(x, y) {
+        const p = G.player;
+        p.px = clamp(x | 0, 1, COLS);
+        p.py = clamp(y | 0, 1, ROWS);
+        p.mode = 'idle';
+        p.walkTicks = 0;
+        p.jumpTicks = 0;
+        p.fallTicks = 0;
+        p.airActed = false;
+        collectPickup();
+        if (!isSolid(p.px, p.py + 1)) startFall();
+        render();
+      },
+      // Test-only helpers: set player resources and clear the current screen's
+      // enemies so overlay / win / lose flows can be exercised deterministically.
+      setStats(stats) {
+        if (!stats) return;
+        const p = G.player;
+        if (stats.energy != null) p.energy = clamp(Math.round(stats.energy), 0, MAX_STAT);
+        if (Array.isArray(stats.ammo)) {
+          p.ammo = [0, 1, 2].map((i) => clamp(stats.ammo[i] == null ? p.ammo[i] : Math.round(stats.ammo[i]), 0, MAX_STAT));
+        }
+        if (stats.points != null) p.points = clamp(Math.round(stats.points), 0, 999999);
+        syncUi(true);
+        render();
+      },
+      defeatEnemies() {
+        for (const e of G.enemies) {
+          if (!e.alive) continue;
+          e.hp = 0;
+          e.alive = false;
+          e.bullet.active = false;
+          G.map[(e.y - 1) * COLS + (e.x - 1)] = 0;
+        }
+        if (G.phase === 'playing' && G.screenIndex === G.campaign.screens - 1 && aliveEnemyCount() === 0) {
+          finishRun('win');
+        } else {
+          syncUi(true);
+          render();
+        }
+      },
+    },
+  };
+
+  // ---------------------------------------------------------------------
+  // Boot
+  // ---------------------------------------------------------------------
+
+  updatePaletteButton();
+  setMenuPreview(0);
+  showMenu();
+  requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
