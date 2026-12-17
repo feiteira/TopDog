@@ -1,0 +1,21 @@
+Box 0
+->Deseja ?                  
+:)Criar nova imagem
+:)Editar imagem j  existente
+:)Cancelar
+Box 1
+->Deseja criar nova imagem ?
+:)Sim
+:)NÆo
+:)Cancelar
+Box 2
+->Deseja apagar uma imagem j 
+->existente ?
+:)Sim
+:)NÆo
+Box 3
+->Tens a certeza de que
+->queres sair?
+:)Sim
+:)NÆo
+-------------------- FIM ------------------------
