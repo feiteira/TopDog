@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#060b14">
+<title>TopDog 2 — Nightfall remaster (640×400)</title>
+<style>
+%%CSS%%
+</style>
+</head>
+<body class="theme-night" data-phase="menu">
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand" aria-label="TopDog 2">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <span class="brand-name">TOP<strong>DOG</strong> <em>2</em></span>
+      <span class="brand-tag">NIGHTFALL · 640×400</span>
+    </div>
+    <div class="top-actions">
+      <a class="chip-btn chip-link" id="btn-classic" href="index.html" title="Play the faithful 1998-style port">Classic '98</a>
+      <button type="button" id="btn-palette" class="chip-btn" title="Switch between the authentic VGA BIOS palette and an alternate paint palette">Palette: VGA BIOS</button>
+      <button type="button" id="btn-sound" class="chip-btn" aria-pressed="true" title="Toggle synthesized sound effects">Sound: On</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="cabinet" aria-label="Game screen">
+      <div class="cabinet-bar">
+        <span class="cab-dot cab-dot--red" aria-hidden="true"></span>
+        <span class="cab-dot cab-dot--amber" aria-hidden="true"></span>
+        <span class="cab-dot cab-dot--green" aria-hidden="true"></span>
+        <span class="cab-label">SUPERDOG NIGHT SYSTEM · TOPDOG 2</span>
+        <span class="cab-mode" id="cab-mode">ATTRACT MODE</span>
+      </div>
+      <div class="screen-frame" id="screen-frame">
+        <canvas id="game" width="640" height="400" tabindex="0" aria-label="TopDog 2 game screen, 640 by 400 pixels"></canvas>
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="TopDog 2 menu" hidden></div>
+      </div>
+      <div class="cabinet-foot">
+        <span class="foot-hint"><kbd>←</kbd><kbd>→</kbd> run</span>
+        <span class="foot-hint"><kbd>Space</kbd> jump 2</span>
+        <span class="foot-hint"><kbd>Enter</kbd> jump 1</span>
+        <span class="foot-hint"><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fire</span>
+        <span class="foot-hint"><kbd>Esc</kbd> pause</span>
+        <span class="foot-hint foot-hint--end">walk right → next page</span>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="Mission information and controls">
+      <section class="panel mission-panel">
+        <div class="panel-head">
+          <span class="panel-kicker">Now playing</span>
+          <span class="pill" id="mission-screen">Page 1 / 4</span>
+        </div>
+        <h2 class="mission-title" id="mission-title">Feiteira</h2>
+        <p class="mission-author" id="mission-author">Map by ASD</p>
+        <p class="mission-blurb" id="mission-blurb">The original TopDog campaign, rebuilt at 640×400 with smooth movement and instant page warps.</p>
+
+        <dl class="stats">
+          <div class="stat stat--energy">
+            <dt>Energy</dt>
+            <dd id="stat-energy">200</dd>
+          </div>
+          <div class="stat stat--ammo">
+            <dt>Ammo <span>1 / 2 / 3</span></dt>
+            <dd id="stat-ammo">10 / 2 / 0</dd>
+          </div>
+          <div class="stat">
+            <dt>Enemies left</dt>
+            <dd id="stat-enemies">1</dd>
+          </div>
+          <div class="stat">
+            <dt>Points</dt>
+            <dd id="stat-points">0</dd>
+          </div>
+        </dl>
+
+        <div class="mission-actions">
+          <button type="button" class="btn btn-small" id="btn-pause" disabled>Pause (Esc)</button>
+          <button type="button" class="btn btn-small btn-ghost" id="btn-menu">Campaigns</button>
+        </div>
+      </section>
+
+      <section class="panel controls-panel">
+        <div class="panel-head">
+          <span class="panel-kicker">Controls</span>
+        </div>
+        <ul class="legend">
+          <li><span class="keys"><kbd>←</kbd> <kbd>→</kbd></span><span>Hold to run. Movement is continuous — no tile hops. Walk right at the portal to change page instantly.</span></li>
+          <li><span class="keys"><kbd>Space</kbd></span><span>Jump up to 2 free tiles. You can steer and fire while airborne.</span></li>
+          <li><span class="keys"><kbd>Enter</kbd></span><span>Jump up to 1 free tile.</span></li>
+          <li><span class="keys"><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>Fire weapon 1, 2 or 3. One shot of yours flies at a time.</span></li>
+          <li><span class="keys"><kbd>Esc</kbd></span><span>Pause, resume or abandon the campaign.</span></li>
+        </ul>
+      </section>
+
+      <section class="panel new-panel">
+        <div class="panel-head">
+          <span class="panel-kicker">New in TopDog 2</span>
+        </div>
+        <ul class="legend legend--new">
+          <li><span class="keys"><strong>2×</strong></span><span>640×400 framebuffer with 32×32 sprites upscaled from the original 16×16 art.</span></li>
+          <li><span class="keys"><strong>RUN</strong></span><span>Smooth horizontal movement and free air control replace the tile-by-tile walk.</span></li>
+          <li><span class="keys"><strong>WARP</strong></span><span>Instant page changes with a portal flash — no fade-out, no waiting.</span></li>
+          <li><span class="keys"><strong>NIGHT</strong></span><span>Night mountain backdrop and effects inspired by the unfinished TopDog 2 editor.</span></li>
+        </ul>
+        <p class="notes notes--tip"><a href="index.html">Play the faithful 1998-style original →</a></p>
+      </section>
+    </aside>
+  </main>
+
+  <section class="touch-controls" id="touch-controls" aria-label="Touch controls">
+    <div class="touch-group touch-group--move">
+      <button type="button" class="tbtn tbtn--move" data-action="left" aria-label="Run left">◀</button>
+      <button type="button" class="tbtn tbtn--move" data-action="right" aria-label="Run right">▶</button>
+      <button type="button" class="tbtn tbtn--jump" data-action="jump2" aria-label="Jump up to 2 tiles">JUMP <small>2</small></button>
+      <button type="button" class="tbtn tbtn--jump" data-action="jump1" aria-label="Jump up to 1 tile">JUMP <small>1</small></button>
+    </div>
+    <div class="touch-group touch-group--fire">
+      <button type="button" class="tbtn tbtn--fire tbtn--fire1" data-action="fire1" aria-label="Fire weapon 1"><span>A</span><small>Pistol</small></button>
+      <button type="button" class="tbtn tbtn--fire tbtn--fire2" data-action="fire2" aria-label="Fire weapon 2"><span>S</span><small>Shotgun</small></button>
+      <button type="button" class="tbtn tbtn--fire tbtn--fire3" data-action="fire3" aria-label="Fire weapon 3"><span>D</span><small>Laser</small></button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Original game: ZLFF / ASD · <em>TopDog</em> (1998). Maps and artwork come straight from the legacy files.</span>
+    <span class="footer-sep" aria-hidden="true">•</span>
+    <span>TopDog 2 remaster inspired by the unfinished 1999 TopDog 2 editor · <a href="index.html">Classic edition</a></span>
+  </footer>
+</div>
+
+<script id="topdog-data" type="application/json">%%DATA%%</script>
+<script>
+%%JS%%
+</script>
+</body>
+</html>

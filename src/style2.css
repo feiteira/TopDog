@@ -1,0 +1,422 @@
+/* ------------------------------------------------------------------ */
+/* TopDog 2 — Nightfall remaster theme                                 */
+/* Loaded after style.css; only overrides and new pieces live here.    */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --night: #060b14;
+  --night-2: #081422;
+  --night-panel: #0a1725;
+  --night-line: #1e3d54;
+  --night-line-2: #2b5a73;
+  --night-cyan: #5fe8ff;
+  --night-cyan-soft: #b9f7ff;
+  --night-amber: #ffcf5c;
+  --night-red: #ff6b8a;
+  --night-green: #67f5b0;
+  --yellow: var(--night-amber);
+  --yellow-soft: #ffe7a8;
+  --cyan: var(--night-cyan);
+  --green: var(--night-green);
+  --red: var(--night-red);
+}
+
+body.theme-night {
+  background:
+    radial-gradient(1200px 620px at 50% -12%, rgba(28, 96, 130, 0.34), transparent 66%),
+    radial-gradient(900px 520px at 96% 16%, rgba(108, 72, 180, 0.16), transparent 70%),
+    radial-gradient(800px 500px at 4% 82%, rgba(22, 93, 86, 0.14), transparent 70%),
+    linear-gradient(180deg, #07111d 0%, #050a12 54%, #04070c 100%);
+  background-attachment: fixed;
+}
+
+body.theme-night::before {
+  opacity: 0.4;
+  background-image:
+    linear-gradient(rgba(95, 232, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(95, 232, 255, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.theme-night .brand-mark {
+  color: var(--night-cyan);
+  text-shadow: 0 0 14px rgba(95, 232, 255, 0.8);
+}
+
+.theme-night .brand-name strong {
+  color: var(--night-amber);
+  text-shadow: 2px 2px 0 rgba(126, 45, 25, 0.9), 0 0 24px rgba(255, 207, 92, 0.18);
+}
+
+.theme-night .brand-name em {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 5px 1px;
+  border: 1px solid rgba(95, 232, 255, 0.55);
+  border-radius: 5px;
+  color: var(--night-cyan);
+  font-style: normal;
+  font-size: 0.72em;
+  vertical-align: 0.22em;
+  box-shadow: 0 0 14px rgba(95, 232, 255, 0.2);
+}
+
+.theme-night .brand-tag {
+  color: #6e9aaf;
+}
+
+.theme-night .top-actions {
+  align-items: center;
+}
+
+.chip-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border-color: rgba(95, 232, 255, 0.4);
+  color: var(--night-cyan-soft);
+  background: rgba(8, 27, 40, 0.8);
+}
+
+.chip-link:hover,
+.chip-link:focus-visible {
+  border-color: var(--night-cyan);
+  color: #fff;
+  background: rgba(13, 44, 60, 0.95);
+}
+
+.theme-night .cabinet {
+  border-color: #22465b;
+  background: linear-gradient(180deg, #102333 0%, #08131e 42%, #060d15 100%);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.6),
+    0 0 60px rgba(37, 124, 153, 0.08),
+    inset 0 1px 0 rgba(173, 241, 255, 0.09);
+}
+
+.theme-night .cabinet-bar {
+  color: #82a9bb;
+}
+
+.theme-night .cab-label {
+  color: #8ab6c8;
+}
+
+.theme-night .cab-mode {
+  color: var(--night-cyan);
+  text-shadow: 0 0 12px rgba(95, 232, 255, 0.35);
+}
+
+.theme-night .screen-frame {
+  box-shadow:
+    0 0 0 1px #2a586e,
+    0 0 0 6px #050b12,
+    0 0 46px rgba(37, 168, 204, 0.16);
+}
+
+.theme-night .screen-frame:focus-within {
+  box-shadow:
+    0 0 0 1px #4c8ba6,
+    0 0 0 6px #050b12,
+    0 0 54px rgba(37, 168, 204, 0.24);
+}
+
+.theme-night .cabinet-foot {
+  color: #7d9fb2;
+}
+
+.theme-night .foot-hint--end {
+  color: var(--night-cyan);
+}
+
+.theme-night kbd {
+  border-color: #2c5a70;
+  background: #0d2433;
+  color: #dffbff;
+}
+
+.theme-night .overlay--menu {
+  background:
+    linear-gradient(180deg, rgba(3, 10, 17, 0.42), rgba(3, 8, 13, 0.8)),
+    radial-gradient(circle at 50% 24%, rgba(17, 63, 82, 0.32), transparent 68%);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+}
+
+.theme-night .menu-card {
+  max-width: 640px;
+  padding: clamp(4px, 0.8vw, 10px);
+  border-radius: 16px;
+}
+
+.theme-night .menu-kicker {
+  color: var(--night-cyan);
+  text-shadow: 0 0 16px rgba(95, 232, 255, 0.3);
+}
+
+.theme-night .menu-title {
+  font-size: clamp(1.9rem, 4.5vw, 3.15rem);
+  text-shadow: 3px 3px 0 #8a2b2b, 0 0 30px rgba(255, 207, 92, 0.18);
+}
+
+.theme-night .menu-title span {
+  color: var(--night-amber);
+}
+
+.theme-night .menu-title em {
+  display: inline-block;
+  margin-left: 0.14em;
+  color: var(--night-cyan);
+  font-style: normal;
+  text-shadow: 2px 2px 0 #134d60, 0 0 26px rgba(95, 232, 255, 0.35);
+}
+
+.theme-night .menu-sub {
+  color: #c4dce8;
+}
+
+.theme-night .campaign-btn {
+  background: rgba(7, 21, 32, 0.82);
+  border-color: #275066;
+  box-shadow: inset 0 1px 0 rgba(159, 239, 255, 0.04);
+}
+
+.theme-night .campaign-btn:hover,
+.theme-night .campaign-btn:focus-visible,
+.theme-night .campaign-btn.is-preview {
+  border-color: var(--night-cyan);
+  background: rgba(12, 38, 54, 0.94);
+  box-shadow: 0 0 22px rgba(95, 232, 255, 0.12), inset 0 1px 0 rgba(159, 239, 255, 0.09);
+}
+
+.theme-night .campaign-index {
+  background: var(--night-cyan);
+  color: #06121a;
+}
+
+.theme-night .campaign-btn:hover .campaign-go,
+.theme-night .campaign-btn:focus-visible .campaign-go,
+.theme-night .campaign-btn.is-preview .campaign-go {
+  color: var(--night-cyan);
+}
+
+.theme-night .campaign-info small {
+  color: #89a9ba;
+}
+
+.theme-night .menu-hint {
+  color: #a8c4d2;
+}
+
+.theme-night .menu-foot {
+  color: #6f91a3;
+}
+
+.theme-night .menu-foot a {
+  color: var(--night-cyan-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(95, 232, 255, 0.45);
+}
+
+.theme-night .overlay-card {
+  background: rgba(5, 15, 24, 0.96);
+  border-color: #2b5a73;
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.65), 0 0 40px rgba(37, 168, 204, 0.08);
+}
+
+.theme-night .overlay-kicker {
+  color: #8db8c9;
+}
+
+.theme-night .overlay-card--win h2 {
+  color: var(--night-cyan);
+  text-shadow: 0 0 24px rgba(95, 232, 255, 0.24);
+}
+
+.theme-night .overlay-card--lose h2 {
+  color: #ff8fa6;
+}
+
+.theme-night .result-points {
+  color: var(--night-amber);
+}
+
+.theme-night .btn {
+  border-color: #2b5a73;
+  background: #0d2433;
+  color: #e4f7ff;
+}
+
+.theme-night .btn:hover,
+.theme-night .btn:focus-visible {
+  border-color: var(--night-cyan);
+  background: #12384a;
+}
+
+.theme-night .btn-primary {
+  border-color: var(--night-cyan);
+  background: var(--night-cyan);
+  color: #06121a;
+}
+
+.theme-night .btn-primary:hover,
+.theme-night .btn-primary:focus-visible {
+  border-color: #a9f7ff;
+  background: #a9f7ff;
+  color: #06121a;
+}
+
+.theme-night .btn-ghost {
+  color: #9fc0d0;
+}
+
+.theme-night .panel {
+  border-color: #1f4054;
+  background: linear-gradient(180deg, rgba(10, 26, 39, 0.96), rgba(6, 16, 25, 0.96));
+}
+
+.theme-night .panel-kicker {
+  color: var(--night-cyan);
+}
+
+.theme-night .mission-title {
+  color: #f4fdff;
+}
+
+.theme-night .mission-author {
+  color: #86a9ba;
+}
+
+.theme-night .mission-blurb {
+  color: #a8c3d1;
+}
+
+.theme-night .pill {
+  border-color: #2b5a73;
+  background: #0b2635;
+  color: var(--night-cyan-soft);
+}
+
+.theme-night .stat {
+  border-color: #1c3b4e;
+  background: rgba(5, 17, 26, 0.72);
+}
+
+.theme-night .stat dt {
+  color: #7e9eb0;
+}
+
+.theme-night .stat dd {
+  color: #e9fbff;
+}
+
+.theme-night .stat--energy dd {
+  color: var(--night-green);
+}
+
+.theme-night .stat--ammo dd {
+  color: var(--night-amber);
+}
+
+.theme-night .stat dd.is-low {
+  color: var(--night-red);
+}
+
+.theme-night .legend li {
+  border-color: #1c3b4e;
+}
+
+.theme-night .legend .keys {
+  color: var(--night-cyan-soft);
+}
+
+.theme-night .notes {
+  color: #a4bfce;
+}
+
+.theme-night .notes a {
+  color: var(--night-cyan-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(95, 232, 255, 0.45);
+}
+
+.theme-night .notes--tip {
+  border-color: #2b5a73;
+  background: rgba(13, 42, 56, 0.55);
+}
+
+.theme-night .footer {
+  color: #6d8e9f;
+}
+
+.theme-night .footer a {
+  color: var(--night-cyan-soft);
+}
+
+.legend--new li {
+  align-items: flex-start;
+}
+
+.legend--new .keys {
+  min-width: 46px;
+  padding-top: 1px;
+}
+
+.legend--new .keys strong {
+  display: inline-block;
+  padding: 2px 5px;
+  border: 1px solid rgba(95, 232, 255, 0.45);
+  border-radius: 4px;
+  color: var(--night-cyan);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  background: rgba(10, 37, 50, 0.7);
+}
+
+.new-panel .notes {
+  margin-top: 10px;
+}
+
+/* Keep the cabinet at a 16:10 ratio matching the 640x400 canvas. */
+.theme-night .screen-frame {
+  aspect-ratio: 8 / 5;
+}
+
+@media (max-width: 760px) {
+  .theme-night .brand-tag {
+    display: none;
+  }
+
+  .theme-night .top-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .theme-night .chip-btn {
+    font-size: 0.58rem;
+    padding: 0.42rem 0.5rem;
+  }
+
+  .theme-night .menu-title {
+    font-size: clamp(1.6rem, 8vw, 2.35rem);
+  }
+
+  .theme-night .menu-card {
+    padding: 0;
+  }
+
+  .theme-night .new-panel .legend--new {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-night .campaign-btn,
+  .theme-night .btn,
+  .theme-night .chip-btn {
+    transition: none;
+  }
+}
