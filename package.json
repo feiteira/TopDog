@@ -1,0 +1,17 @@
+{
+  "name": "topdog-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-contained browser ports of the 1998 DOS game TopDog: the classic port and the TopDog 2 'Nightfall' remaster, built from the original CFG/IMG/map files.",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "build2": "python3 tools/build2.py",
+    "test": "node tests/run-tests.js",
+    "test2": "node tests/run-tests2.js",
+    "screenshots": "node tools/screenshots.js",
+    "screenshots2": "node tools/screenshots2.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
